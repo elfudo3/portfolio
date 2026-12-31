@@ -133,9 +133,10 @@ test("profile first, team projects, leadership and full stack on mobile", async 
   await menu.click();
   await page.getByRole("link", { name: "Links", exact: true }).click();
   await expect(page.locator("footer")).toBeFocused();
+  await page.getByText("Full technology directory").click();
   await expect(page.locator("#stack dl")).toContainText("RouterOS");
   await expect(page.locator("#stack dl img")).toHaveCount(28);
-  await expect(page.locator(".reel")).toBeHidden();
+  await expect(page.locator(".reel:visible")).toHaveCount(1);
 });
 
 test("original project logos remain visible in desktop and mobile views", async ({
@@ -186,16 +187,17 @@ test("animation preferences persist and all logos can pause", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#stack");
+  await page.goto("/#software");
+  await page.locator("#software .reel").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Pause logo animation" }).click();
-  await expect(page.locator(".reel")).not.toHaveClass(/running/);
+  await expect(page.locator("#software .reel")).not.toHaveClass(/running/);
   await page.getByRole("button", { name: "Play logo animation" }).click();
-  await expect(page.locator(".reel")).toHaveClass(/running/);
+  await expect(page.locator("#software .reel")).toHaveClass(/running/);
   await page.getByRole("button", { name: "Motion", exact: true }).click();
   await page.reload();
   await expect(page.locator("body")).toHaveAttribute("data-motion", "off");
   await expect(page.locator(".terminal canvas")).toBeHidden();
-  await expect(page.locator(".reel")).toBeHidden();
+  await expect(page.locator(".reel:visible")).toHaveCount(1);
 });
 
 test("the selected theme follows the visitor from the tape to the profile", async ({
@@ -258,4 +260,23 @@ test("the name switches to elfudo once without moving the introduction", async (
   await expect(name).toHaveAccessibleName("Jakub Zeman");
   expect((await intro.boundingBox())!.y).toBeCloseTo(top, 0);
   await expect(name).toHaveText("Jakub Zeman", { timeout: 4200 });
+});
+
+test("each tape displays a different logo-only technology strip", async ({
+  page,
+}) => {
+  await page.goto("/#software");
+  for (const [name, logo] of [
+    ["Software", "Java"],
+    ["Networks", "RouterOS"],
+    ["Data", "PyTorch"],
+    ["Security", "Linux"],
+  ]) {
+    await page.getByRole("link", { name, exact: true }).click();
+    const strip = page.getByRole("region", { name: "Technology used" });
+    await expect(strip).toHaveText("");
+    await expect(
+      strip.getByRole("img", { name: logo, exact: true }),
+    ).toBeVisible();
+  }
 });

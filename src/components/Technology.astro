@@ -1,0 +1,151 @@
+---
+import { marks, type Skill } from "../stack";
+interface Props {
+  skills: readonly Skill[];
+}
+const names = Astro.props.skills.filter((skill) => marks[skill]);
+const scroll = names.length >= 6;
+---
+
+<section class="technologies" aria-label="Technology used">
+  <div class:list={["reel", { scroll }]}>
+    {[false, true].map(
+      (copy) =>
+        (!copy || scroll) && (
+          <div class="belt" aria-hidden={copy}>
+            {names.map((name) => (
+              <img
+                loading="lazy"
+                src={"/marks/" + marks[name] + ".svg"}
+                alt={copy ? "" : name}
+                title={name}
+                width="42"
+                height="42"
+              />
+            ))}
+          </div>
+        ),
+    )}
+  </div>
+  {scroll && (
+    <button
+      class="pause"
+      aria-label="Pause logo animation"
+      aria-pressed="false"
+      type="button"
+      hidden
+    ></button>
+  )}
+</section>
+<style>
+  .technologies {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px 0 42px;
+  }
+  .reel {
+    overflow: hidden;
+    flex: 1;
+  }
+  .belt {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(20px, 5vw, 68px);
+  }
+  .belt img {
+    width: clamp(30px, 3.2vw, 42px);
+    height: clamp(30px, 3.2vw, 42px);
+    object-fit: contain;
+    filter: drop-shadow(0 0 1px #fff4);
+  }
+  .belt[aria-hidden="true"] {
+    display: none;
+  }
+  :global([data-motion="on"]) .reel.scroll {
+    display: flex;
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 7% 93%,
+      transparent
+    );
+  }
+  :global([data-motion="on"]) .scroll .belt {
+    display: flex;
+    flex-wrap: nowrap;
+    justify-content: space-around;
+    min-width: 100%;
+    padding: 0 24px;
+    flex-shrink: 0;
+    gap: 48px;
+    animation: loop 36s linear infinite paused;
+  }
+  :global([data-motion="on"]) .scroll.running:not(:hover) .belt {
+    animation-play-state: running;
+  }
+  @keyframes loop {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  .pause {
+    height: 44px;
+    width: 44px;
+    color: var(--muted);
+    place-items: center;
+    display: grid;
+  }
+  .pause::before {
+    content: "";
+    height: 14px;
+    width: 5px;
+    border-inline: 3px solid;
+  }
+  .pause[aria-pressed="true"]::before {
+    height: 0;
+    width: 0;
+    border: 8px solid transparent;
+    border-left: 12px solid currentColor;
+    transform: translateX(5px);
+  }
+  :global(body:not([data-motion="on"])) .pause {
+    display: none;
+  }
+</style>
+<script>
+  document.querySelectorAll<HTMLElement>(".reel.scroll").forEach((reel) => {
+    const button =
+      reel.parentElement!.querySelector<HTMLButtonElement>(".pause")!;
+    let inView = false,
+      paused = false;
+    function sync() {
+      reel.classList.toggle(
+        "running",
+        inView &&
+          !paused &&
+          !document.hidden &&
+          document.body.dataset.motion === "on",
+      );
+      button.setAttribute(
+        "aria-label",
+        paused ? "Play logo animation" : "Pause logo animation",
+      );
+      button.setAttribute("aria-pressed", String(paused));
+    }
+    new IntersectionObserver((entries) => {
+      inView = entries.at(-1)!.isIntersecting;
+      sync();
+    }).observe(reel);
+    document.addEventListener("visibilitychange", sync);
+    document.addEventListener("motionchange", sync);
+    button.hidden = false;
+    button.addEventListener("click", () => {
+      paused = !paused;
+      sync();
+    });
+  });
+</script>

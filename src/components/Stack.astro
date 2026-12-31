@@ -1,120 +1,55 @@
 ---
 import { marks, stack } from "../stack";
-const loop = Object.entries(marks).slice(0, 14);
 ---
 
-<section class="chapter" id="stack" tabindex="-1">
-  <div class="section-title">
-    <h2>Technology stack</h2>
-    <button
-      class="pause"
-      hidden
-      type="button"
-      aria-label="Pause logo animation"
-      aria-pressed="false"
-    >
-      Pause
-    </button>
-  </div>
-  <div class="reel" aria-hidden="true">
-    {[0, 1].map(() => (
-      <div class="belt">
-        {loop.map(([name, logo]) => (
-          <div>
-            <img
-              loading="lazy"
-              src={"/marks/" + logo + ".svg"}
-              width="48"
-              height="48"
-              alt=""
-            />
-            {name}
-          </div>
-        ))}
-      </div>
-    ))}
-  </div>
-  <dl>
-    {Object.entries(stack).map(([group, skills]) => (
-      <div class="group" data-reveal>
-        <dt>{group}</dt>
-        <dd>
-          <ul>
-            {skills.map((skill) => (
-              <li>
-                {marks[skill] && (
-                  <img
-                    src={"/marks/" + marks[skill] + ".svg"}
-                    loading="lazy"
-                    width="23"
-                    height="23"
-                    alt=""
-                  />
-                )}
-                {skill}
-              </li>
-            ))}
-          </ul>
-        </dd>
-      </div>
-    ))}
-  </dl>
+<section id="stack" tabindex="-1">
+  <details>
+    <summary>Full technology directory</summary>
+    <dl>
+      {Object.entries(stack).map(([group, skills]) => (
+        <div class="group" data-reveal>
+          <dt>{group}</dt>
+          <dd>
+            <ul>
+              {skills.map((skill) => (
+                <li>
+                  {marks[skill] && (
+                    <img
+                      src={"/marks/" + marks[skill] + ".svg"}
+                      loading="lazy"
+                      width="23"
+                      height="23"
+                      alt=""
+                    />
+                  )}
+                  {skill}
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  </details>
 </section>
 <style>
-  .reel {
-    display: flex;
-    overflow: hidden;
-    padding: 18px 0 52px;
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 6% 94%,
-      transparent
-    );
+  section {
+    margin-bottom: 48px;
+    border-top: 1px solid var(--line);
   }
-  .belt {
+  summary {
+    font: 700 clamp(19px, 2vw, 26px) var(--display);
+    padding: 28px 0;
     display: flex;
     align-items: center;
-    flex: none;
-    gap: 50px;
-    padding-right: 50px;
-    animation: loop 52s linear infinite paused;
+    justify-content: space-between;
   }
-  .belt div {
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    font: 550 26px/1.1 var(--display);
-    letter-spacing: -0.04em;
-  }
-  .belt img {
-    width: 46px;
-    height: 46px;
-  }
-  .reel.running:not(:hover) .belt {
-    animation-play-state: running;
-  }
-  @keyframes loop {
-    to {
-      transform: translateX(-100%);
-    }
-  }
-  :global(body:not([data-motion="on"])) .reel,
-  :global(body:not([data-motion="on"])) .pause {
-    display: none;
-  }
-  .pause {
-    display: block;
+  summary:after {
+    content: "+";
     color: var(--accent);
-    font: 500 13px var(--mono);
-    padding: 10px 0 10px 15px;
   }
-  .pause:before {
-    content: "Ⅱ ";
-    font-weight: bold;
-  }
-  .pause[aria-pressed="true"]:before {
-    content: "▸ ";
+  details[open] summary:after {
+    content: "−";
   }
   .group {
     display: grid;
@@ -158,48 +93,5 @@ const loop = Object.entries(marks).slice(0, 14);
     ul {
       gap: 12px 20px;
     }
-    .belt img {
-      width: 34px;
-      height: 34px;
-    }
-    .belt div {
-      font-size: 21px;
-    }
-    .reel {
-      padding-block: 14px 28px;
-    }
-    .pause {
-      padding-left: 6px;
-    }
-  }
-  @media (max-width: 399px) {
-    h2 {
-      font-size: 25px;
-    }
   }
 </style>
-<script>
-  const reel = document.querySelector<HTMLElement>(".reel")!;
-  const pause = document.querySelector<HTMLButtonElement>(".pause")!;
-  let inView = false;
-  let paused = false;
-  function sync() {
-    reel.classList.toggle("running", inView && !paused && !document.hidden);
-    pause.setAttribute("aria-pressed", String(paused));
-    pause.textContent = paused ? "Play" : "Pause";
-    pause.setAttribute(
-      "aria-label",
-      paused ? "Play logo animation" : "Pause logo animation",
-    );
-  }
-  new IntersectionObserver((entries) => {
-    inView = entries[entries.length - 1].isIntersecting;
-    sync();
-  }).observe(reel);
-  document.addEventListener("visibilitychange", sync);
-  pause.hidden = false;
-  pause.addEventListener("click", () => {
-    paused = !paused;
-    sync();
-  });
-</script>

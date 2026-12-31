@@ -10,6 +10,7 @@ import security from "../assets/cassettes/security.png";
 import Project from "../components/Project.astro";
 import Profile from "../components/Profile.astro";
 import Experience from "../components/Experience.astro";
+import Technology from "../components/Technology.astro";
 import Stack from "../components/Stack.astro";
 import Links from "../components/Links.astro";
 import "../styles/site.css";
@@ -129,6 +130,7 @@ const projects = (await getCollection("projects")).sort(
                   <span class="touch">Swipe to switch</span>
                 </div>
               </div>
+              <Technology skills={tape.skills} />
               <section
                 class="work"
                 id={id + "-work"}
@@ -145,17 +147,6 @@ const projects = (await getCollection("projects")).sort(
                     <Project project={project} />
                   ))}
                 </div>
-              </section>
-              <section class="skills">
-                <a href="#stack" class="all-skills">
-                  Full stack
-                </a>
-                <h3 class="work-title">Technical skills</h3>
-                <ul>
-                  {tape.skills.map((skill) => (
-                    <li>{skill}</li>
-                  ))}
-                </ul>
               </section>
             </section>
           );

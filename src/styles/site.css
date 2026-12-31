@@ -421,8 +421,7 @@ h2 {
   transform: translateX(var(--bend, 0%)) rotate(var(--tilt, -8deg));
   filter: drop-shadow(0 26px 18px #000a);
 }
-.work,
-.skills {
+.work {
   border-top: 1px solid var(--line);
   padding-block: 34px;
 }
@@ -430,9 +429,7 @@ h2 {
   font-size: 30px;
   letter-spacing: -0.045em;
 }
-.skills {
-  padding-bottom: 0;
-}
+
 footer {
   font-size: 14px;
   color: var(--muted);
@@ -518,7 +515,6 @@ footer {
     margin: auto;
   }
   .work,
-  .skills,
   .chapter,
   .collection {
     padding: 28px 0 36px;

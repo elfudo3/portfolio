@@ -237,7 +237,7 @@ for (const id of disciplines) {
 // Keep the tape permalink intact for scrolling within the current edition.
 document
   .querySelectorAll<HTMLAnchorElement>(
-    ".brand,.explore,footer a,.skip,.sections a,.all-skills",
+    ".brand,.explore,footer a,.skip,.sections a",
   )
   .forEach((link) => {
     link.addEventListener("click", (event) => {

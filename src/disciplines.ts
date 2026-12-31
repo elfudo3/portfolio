@@ -17,16 +17,16 @@ export const tapes = {
     intro:
       "I build developer tools, Linux simulations and web apps. I like getting close to the systems that make them work.",
     skills: [
-      "TypeScript",
-      "Bash",
-      "Linux",
-      "Git",
       "Java",
+      "Python",
       "C",
+      "React",
       "Vue.js",
       "Spring Boot",
-      "REST APIs",
-      "Unit testing",
+      "TypeScript",
+      "Git",
+      "Docker",
+      "JavaScript",
     ],
   },
   network: {
@@ -64,6 +64,8 @@ export const tapes = {
     intro:
       "I practise web application penetration testing and work extensively with Linux. I’ve written three CTF challenges in digital forensics and cryptography.",
     skills: [
+      "Python",
+      "C",
       "Web penetration testing",
       "Linux",
       "Bash",
