@@ -24,28 +24,30 @@ test("tape links, keyboard selection, history and unknown URLs", async ({
   await expect(current).toHaveAttribute("href", "#security");
 });
 
-test("in-page links, details and layout stay on the selected tape", async ({
+test("the tape has one selector and a responsive project layout", async ({
   page,
 }) => {
   await page.goto("/#data");
-  await page
-    .getByText("Explore projects", { exact: true })
-    .filter({ visible: true })
-    .click();
-  await expect(page.locator("#data-work")).toBeFocused();
-  await page.getByRole("button", { name: "List view" }).click();
-  await expect(page.locator("body")).toHaveAttribute("data-layout", "list");
+  const selector = page.getByRole("navigation", { name: "Choose a tape" });
+  await expect(selector.getByRole("link")).toHaveText([
+    "Software",
+    "Networks",
+    "Data",
+    "Security",
+  ]);
+  await expect(
+    page.getByRole("button", {
+      name: /Previous tape|Next tape|Grid view|List view/,
+    }),
+  ).toHaveCount(0);
   const entry = page.locator("summary:visible").first();
   await entry.press("Space");
   await expect(
     page.getByText("View on GitHub").filter({ visible: true }),
   ).toHaveAttribute("href", /exoplanet-habitability/);
-  await page.getByRole("button", { name: "Grid view" }).click();
-  await expect(page.locator("details[open]")).toHaveCount(1);
   await entry.press("Enter");
-  await expect(page.locator("details[open]")).toHaveCount(0);
-  await page.locator(".about-link:visible").click();
-  await expect(page.locator("#about")).toBeFocused();
+  await page.getByRole("link", { name: "Back to top" }).click();
+  await expect(page.locator("#portfolio")).toBeFocused();
   await expect(page).toHaveURL(/#data$/);
 });
 
@@ -122,30 +124,26 @@ test("profile first, team projects, leadership and full stack on mobile", async 
   await expect(page.locator(".project")).toHaveCount(10);
   const menu = page.getByRole("button", { name: "Portfolio menu" });
   await menu.click();
-  await page.locator("#sections a[href='#education']").click();
-  await expect(page.locator("#education")).toBeFocused();
+  await page.locator("#sections a[href='#experience']").click();
+  await expect(page.locator("#experience")).toBeFocused();
   await expect(page.locator("#education")).toContainText("99%");
   await expect(page.locator("#leadership")).toContainText(
     "Computer Science Board",
   );
   await menu.click();
-  await page.locator("#sections a[href='#stack']").click();
-  await expect(page.locator("#stack")).toBeFocused();
+  await page.getByRole("link", { name: "Links", exact: true }).click();
+  await expect(page.locator("footer")).toBeFocused();
   await expect(page.locator("#stack dl")).toContainText("RouterOS");
   await expect(page.locator("#stack dl img")).toHaveCount(28);
   await expect(page.locator(".reel")).toBeHidden();
 });
 
-test("original project logos remain visible in grid and mobile list views", async ({
+test("original project logos remain visible in desktop and mobile views", async ({
   page,
 }) => {
   await page.goto("/#software-work");
-  for (const [width, layout] of [
-    [1440, "Grid"],
-    [320, "List"],
-  ] as const) {
+  for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 900 });
-    await page.getByRole("button", { name: layout + " view" }).click();
     for (const id of ["wabbit", "poca", "terminal-trainer", "haemofood"]) {
       const logo = page.locator(`#project-${id} .project-logo`);
       await logo.scrollIntoViewIfNeeded();
@@ -178,9 +176,9 @@ test("swipe, arrows and cyclic selection work without motion", async ({
   await expect(page).toHaveURL(/#network$/);
   await page.locator('[data-key="network"]').press("ArrowLeft");
   await expect(page).toHaveURL(/#software$/);
-  await page.getByRole("button", { name: "Previous tape" }).click();
+  await page.locator('[data-key="software"]').press("ArrowLeft");
   await expect(page).toHaveURL(/#security$/);
-  await page.getByRole("button", { name: "Next tape" }).click();
+  await page.locator('[data-key="security"]').press("ArrowRight");
   await expect(page).toHaveURL(/#software$/);
 });
 

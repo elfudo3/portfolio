@@ -133,15 +133,6 @@ enterDeck.observe(collection.querySelector(".hero")!);
 window.addEventListener("hashchange", restore);
 window.addEventListener("popstate", restore);
 document.addEventListener("motionchange", cancel);
-collection.querySelector<HTMLElement>(".transport")!.hidden = false;
-collection
-  .querySelectorAll<HTMLButtonElement>("[data-step]")
-  .forEach((button) =>
-    button.addEventListener("click", () => {
-      const dir = Number(button.dataset.step);
-      switchTo(stepTape(active, dir), dir);
-    }),
-  );
 keys.forEach((key, i) => {
   key.addEventListener("click", (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
@@ -250,7 +241,7 @@ for (const id of disciplines) {
 // Keep the tape permalink intact for scrolling within the current edition.
 document
   .querySelectorAll<HTMLAnchorElement>(
-    ".explore,.about-link,footer a,.skip,.sections a,.text-link,.all-skills",
+    ".brand,.explore,footer a,.skip,.sections a,.all-skills",
   )
   .forEach((link) => {
     link.addEventListener("click", (event) => {
@@ -263,22 +254,6 @@ document
       target.scrollIntoView({ behavior: motion() ? "smooth" : "instant" });
     });
   });
-
-const controls = document.querySelectorAll<HTMLButtonElement>("[data-layout]");
-document
-  .querySelectorAll<HTMLElement>(".views")
-  .forEach((group) => (group.hidden = false));
-controls.forEach((button) =>
-  button.addEventListener("click", () => {
-    document.body.dataset.layout = button.dataset.layout;
-    controls.forEach((other) =>
-      other.setAttribute(
-        "aria-pressed",
-        String(other.dataset.layout === button.dataset.layout),
-      ),
-    );
-  }),
-);
 
 const menu = document.querySelector<HTMLButtonElement>("#menu-switch")!;
 const navigation = document.querySelector<HTMLElement>(".sections")!;

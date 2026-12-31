@@ -6,7 +6,7 @@ import software from "../assets/cassettes/software.png";
 import network from "../assets/cassettes/network.png";
 import data from "../assets/cassettes/data.png";
 import security from "../assets/cassettes/security.png";
-import Icon from "../components/Icon.astro";
+
 import Project from "../components/Project.astro";
 import Profile from "../components/Profile.astro";
 import Experience from "../components/Experience.astro";
@@ -42,7 +42,7 @@ const projects = (await getCollection("projects")).sort(
       Skip to portfolio
     </a>
     <header class="wrap">
-      <a class="brand" href="/" aria-label="elfudo home">
+      <a class="brand" href="#portfolio" aria-label="elfudo home">
         <span class="mark" aria-hidden="true"></span>elfudo
       </a>
       <button
@@ -57,14 +57,11 @@ const projects = (await getCollection("projects")).sort(
         <span></span>
       </button>
       <nav class="sections" id="sections" aria-label="Portfolio">
-        <a href="#tapes">Tapes</a>
-        <a href="#experience">Experience</a>
-        <a href="#education">Education</a>
-        <a href="#leadership">Leadership</a>
-        <a href="#stack">Stack</a>
+        <a href="#tapes">Work</a>
+        <a href="#experience">Background</a>
+        <a href="#links">Links</a>
       </nav>
       <div class="tools">
-        <Links />
         <button type="button" class="motion" aria-label="Motion" hidden>
           <span>Motion</span>
           <i></i>
@@ -81,24 +78,12 @@ const projects = (await getCollection("projects")).sort(
       >
         <div class="section-title">
           <h2>Technical tapes</h2>
-          <div class="transport" hidden>
-            <span class="mono">Drag to switch</span>
-            <button aria-label="Previous tape" data-step="-1">
-              <Icon name="up" />
-            </button>
-            <button aria-label="Next tape" data-step="1">
-              <Icon name="down" />
-            </button>
-          </div>
           <span class="announce" role="status"></span>
         </div>
         <nav class="selectors" aria-label="Choose a tape">
-          {disciplines.map((id, i) => (
+          {disciplines.map((id) => (
             <a class="key" data-key={id} href={"#" + id}>
-              <span class="mono">0{i + 1}</span>
-              <Icon name={id} size={21} />
               {tapes[id].label}
-              <i></i>
             </a>
           ))}
         </nav>
@@ -129,14 +114,6 @@ const projects = (await getCollection("projects")).sort(
                     <span>.</span>
                   </h3>
                   <p>{tape.intro}</p>
-                  <div class="actions">
-                    <a class="explore" href={"#" + id + "-work"}>
-                      Explore projects <Icon name="down" size={18} />
-                    </a>
-                    <a class="text-link about-link" href="#about">
-                      About me
-                    </a>
-                  </div>
                 </div>
                 <div class="art" aria-hidden="true">
                   <Picture
@@ -162,29 +139,6 @@ const projects = (await getCollection("projects")).sort(
                   <h3 class="work-title" id={id + "-title"}>
                     Selected projects
                   </h3>
-                  <div
-                    class="views"
-                    role="group"
-                    aria-label="Project layout"
-                    hidden
-                  >
-                    <button
-                      type="button"
-                      aria-label="Grid view"
-                      data-layout="grid"
-                      aria-pressed="true"
-                    >
-                      <Icon name="grid" size={18} />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label="List view"
-                      data-layout="list"
-                      aria-pressed="false"
-                    >
-                      <Icon name="list" size={19} />
-                    </button>
-                  </div>
                 </div>
                 <div class="projects">
                   {entries.map((project) => (
@@ -194,7 +148,7 @@ const projects = (await getCollection("projects")).sort(
               </section>
               <section class="skills">
                 <a href="#stack" class="all-skills">
-                  Full stack ↓
+                  Full stack
                 </a>
                 <h3 class="work-title">Technical skills</h3>
                 <ul>
@@ -210,12 +164,10 @@ const projects = (await getCollection("projects")).sort(
       <Experience />
       <Stack />
     </main>
-    <footer class="wrap">
+    <footer class="wrap" id="links" tabindex="-1">
       <Links />
       <span>© {new Date().getFullYear()} Jakub Zeman</span>
-      <a href="#portfolio">
-        Back to top <Icon name="up" size={16} />
-      </a>
+      <a href="#portfolio">Back to top</a>
     </footer>
     <script src="../deck.ts"></script>
   </body>
