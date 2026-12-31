@@ -68,12 +68,9 @@ for (const id of disciplines) {
     async ({ page, browserName }) => {
       await page.goto("/#" + id);
       await expect(
-        page.getByRole("heading", { level: 1 }),
-      ).toHaveAccessibleName("elfudo the " + tapes[id].role);
-      await expect(page.locator(".art img:visible")).toHaveJSProperty(
-        "complete",
-        true,
-      );
+        page.getByRole("region", { name: tapes[id].role, exact: true }),
+      ).toBeVisible();
+      await expect(page.locator(".art img:visible")).toBeInViewport();
       for (const width of [320, 390, 768, 1024, 1440]) {
         await page.setViewportSize({ width, height: 900 });
         expect(
@@ -102,3 +99,81 @@ for (const id of disciplines) {
     },
   );
 }
+
+test("profile first, team projects, leadership and full stack on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
+    "Jakub Zeman",
+  );
+  await expect(page.locator("#about")).toBeInViewport();
+  await expect(page.locator("#about")).toContainText(
+    "Incoming Tech Intern at Fidelity Investments",
+  );
+  await expect(page.locator("#software .project-title")).toHaveText([
+    "Wabbit.social",
+    "Póca",
+    "Terminal Trainer",
+    "HaemoFood",
+    "BashBook",
+  ]);
+  await expect(page.locator(".project")).toHaveCount(10);
+  const menu = page.getByRole("button", { name: "Portfolio menu" });
+  await menu.click();
+  await page.locator("#sections a[href='#education']").click();
+  await expect(page.locator("#education")).toBeFocused();
+  await expect(page.locator("#education")).toContainText("99%");
+  await expect(page.locator("#leadership")).toContainText(
+    "Computer Science Board",
+  );
+  await menu.click();
+  await page.locator("#sections a[href='#stack']").click();
+  await expect(page.locator("#stack")).toBeFocused();
+  await expect(page.locator("#stack dl")).toContainText("RouterOS");
+  await expect(page.locator("#stack dl img")).toHaveCount(28);
+  await expect(page.locator(".reel")).toBeHidden();
+});
+
+test("swipe, arrows and cyclic selection work without motion", async ({
+  page,
+}) => {
+  await page.goto("/#software");
+  const art = page.locator(".art:visible");
+  const rect = (await art.boundingBox())!;
+  const drag = async (fraction: number) => {
+    const x = rect.x + rect.width * 0.65,
+      y = rect.y + rect.height * 0.5;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - rect.width * fraction, y, { steps: 8 });
+    await page.mouse.up();
+  };
+  await drag(0.02);
+  await expect(page).toHaveURL(/#software$/);
+  await drag(0.4);
+  await expect(page).toHaveURL(/#network$/);
+  await page.locator('[data-key="network"]').press("ArrowLeft");
+  await expect(page).toHaveURL(/#software$/);
+  await page.getByRole("button", { name: "Previous tape" }).click();
+  await expect(page).toHaveURL(/#security$/);
+  await page.getByRole("button", { name: "Next tape" }).click();
+  await expect(page).toHaveURL(/#software$/);
+});
+
+test("animation preferences persist and all logos can pause", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#stack");
+  await page.getByRole("button", { name: "Pause logo animation" }).click();
+  await expect(page.locator(".reel")).not.toHaveClass(/running/);
+  await page.getByRole("button", { name: "Play logo animation" }).click();
+  await expect(page.locator(".reel")).toHaveClass(/running/);
+  await page.getByRole("button", { name: "Motion", exact: true }).click();
+  await page.reload();
+  await expect(page.locator("body")).toHaveAttribute("data-motion", "off");
+  await expect(page.locator(".terminal canvas")).toBeHidden();
+  await expect(page.locator(".reel")).toBeHidden();
+});

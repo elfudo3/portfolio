@@ -26,20 +26,57 @@ toggle.addEventListener("click", () => {
 reduce.addEventListener("change", apply);
 apply();
 const field = document.querySelector<HTMLCanvasElement>(".terminal canvas")!;
-function load() {
-  if (document.body.dataset.motion === "on") {
-    document.removeEventListener("motionchange", load);
-    import("./terminal")
-      .then(({ startTerminal }) => startTerminal(field))
-      .catch(() => {
-        field.hidden = true;
-      });
-  }
-}
-document.addEventListener("motionchange", load);
-if (document.readyState === "complete") load();
-else window.addEventListener("load", load, { once: true });
 
+let worker: Worker | undefined;
+let ready = false;
+function resize() {
+  worker?.postMessage({ width: innerWidth, height: innerHeight });
+}
+function syncField() {
+  const enabled = document.body.dataset.motion === "on";
+  field.hidden = !enabled || !ready;
+  if (enabled && !worker && field.transferControlToOffscreen) {
+    try {
+      worker = new Worker(new URL("./terminal.ts", import.meta.url), {
+        type: "module",
+      });
+      const canvas = field.transferControlToOffscreen();
+      worker.onmessage = ({ data }) => {
+        ready = data === "ready";
+        field.hidden = !ready || document.body.dataset.motion !== "on";
+      };
+      worker.onerror = () => {
+        field.hidden = true;
+        worker?.terminate();
+      };
+      worker.postMessage({ canvas }, [canvas]);
+      resize();
+    } catch {
+      worker?.terminate();
+      field.hidden = true;
+    }
+  }
+  worker?.postMessage({ run: enabled && !document.hidden });
+}
+window.addEventListener("resize", resize);
+document.addEventListener("visibilitychange", syncField);
+document.addEventListener("motionchange", syncField);
+window.addEventListener(
+  "pointermove",
+  (e) => {
+    if (!field.hidden)
+      worker?.postMessage({
+        x: e.clientX / innerWidth,
+        y: e.clientY / innerHeight,
+      });
+  },
+  { passive: true },
+);
+document.documentElement.addEventListener("pointerleave", () =>
+  worker?.postMessage({ x: -1, y: -1 }),
+);
+if (document.readyState === "complete") syncField();
+else window.addEventListener("load", syncField, { once: true });
 const collection = document.querySelector("#tapes")!;
 function updateTheme() {
   const box = collection.getBoundingClientRect();

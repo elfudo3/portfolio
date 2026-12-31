@@ -793,3 +793,61 @@ body[data-motion="off"] .portrait .beam {
 body {
   overflow-x: clip;
 }
+
+#menu-switch {
+  display: none;
+}
+@media (max-width: 850px) {
+  header {
+    position: relative;
+    z-index: 2;
+    gap: 12px;
+  }
+  .sections {
+    display: none;
+  }
+  header .tools {
+    margin-left: auto;
+  }
+  #menu-switch {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 6px;
+    order: 3;
+    min-width: 34px;
+    height: 44px;
+  }
+  #menu-switch span {
+    width: 24px;
+    height: 2px;
+    background: var(--ink);
+  }
+  #menu-switch[aria-expanded="true"] span:first-child {
+    transform: translateY(4px) rotate(45deg);
+  }
+  #menu-switch[aria-expanded="true"] span:last-child {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+  #menu-switch[aria-expanded="true"] + .sections {
+    display: grid;
+    position: absolute;
+    inset: auto 0 0;
+    transform: translateY(100%);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    padding: 16px 22px;
+    gap: 0;
+  }
+}
+@media (max-width: 380px) {
+  header .tools {
+    gap: 4px;
+  }
+  header .links {
+    gap: 4px;
+  }
+  .motion:before {
+    display: none;
+  }
+}

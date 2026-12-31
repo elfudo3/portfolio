@@ -2,7 +2,9 @@
 
 ## Static HTML and small enhancements
 
-Astro builds the four editions and eight project entries into one HTML document. The fragment is the active tape. The browser module synchronises visibility, current link, project layout and in-page focus. Standard links and native disclosure controls keep the full document usable without scripting. All images and fonts are local. Only the static build and the web server are needed at runtime.
+Astro builds the profile, four editions, ten projects and technology directory into one HTML document. Tape links use URL fragments. The browser module synchronises visibility, current link, project layout and in-page focus. Standard links and native disclosure controls keep the full document usable without scripting. All images and fonts are local. Only the static build and the web server are needed at runtime.
+
+The terminal background runs in a same-origin worker using OffscreenCanvas and WebGL. It pauses when the tab is hidden. Browsers without support keep a static background. As a cassette approaches the viewport, the deck loads the Liquid Drag shader and adjacent images. Swipe, keyboard and button controls work independently of WebGL. Reduced motion skips the shaders and logo animation. The build test caps all generated JavaScript, including the worker and deferred effects, at 30 KiB gzipped.
 
 The same collection schema supports individual projects and spoiler-free collections of CTF challenges. Content in hidden elements is public. Review every source, screenshot and figure before committing it. Labels, role copy and artwork are editorial material. The X-ray result is specific to the dataset in the linked repository.
 

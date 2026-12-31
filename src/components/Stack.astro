@@ -192,8 +192,8 @@ const loop = Object.entries(marks).slice(0, 14);
       paused ? "Play logo animation" : "Pause logo animation",
     );
   }
-  new IntersectionObserver(([entry]) => {
-    inView = entry.isIntersecting;
+  new IntersectionObserver((entries) => {
+    inView = entries[entries.length - 1].isIntersecting;
     sync();
   }).observe(reel);
   document.addEventListener("visibilitychange", sync);

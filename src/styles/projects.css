@@ -272,7 +272,7 @@ details:not([open]) .proof {
   #software .project {
     grid-column: span 2;
   }
-  #software .project:nth-child(-n + 2) {
+  #software .project:nth-of-type(-n + 2) {
     grid-column: span 3;
   }
   [data-layout="list"] #software .project {
@@ -280,7 +280,7 @@ details:not([open]) .proof {
   }
   body:not([data-layout="list"])
     #software
-    .project:nth-child(-n + 2)
+    .project:nth-of-type(-n + 2)
     .project-title {
     font-size: clamp(25px, 2.4vw, 36px);
   }

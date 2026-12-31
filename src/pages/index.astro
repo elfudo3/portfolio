@@ -45,7 +45,18 @@ const projects = (await getCollection("projects")).sort(
       <a class="brand" href="/" aria-label="elfudo home">
         <span class="mark" aria-hidden="true"></span>elfudo
       </a>
-      <nav class="sections" aria-label="Portfolio">
+      <button
+        id="menu-switch"
+        type="button"
+        aria-expanded="false"
+        aria-controls="sections"
+        aria-label="Portfolio menu"
+        hidden
+      >
+        <span></span>
+        <span></span>
+      </button>
+      <nav class="sections" id="sections" aria-label="Portfolio">
         <a href="#tapes">Tapes</a>
         <a href="#experience">Experience</a>
         <a href="#education">Education</a>

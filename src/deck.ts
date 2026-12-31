@@ -153,8 +153,8 @@ keys.forEach((key, i) => {
 
 // Preload adjacent editions only as the deck approaches the viewport.
 const nearDeck = new IntersectionObserver(
-  ([entry]) => {
-    if (!entry.isIntersecting) return;
+  (entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
     nearDeck.disconnect();
     async function enhance() {
       if (!motion()) return;
@@ -169,9 +169,9 @@ const nearDeck = new IntersectionObserver(
     document.addEventListener("motionchange", enhance);
     void enhance();
   },
-  { rootMargin: "180px" },
+  { rootMargin: "40px" },
 );
-nearDeck.observe(collection.querySelector(".selectors")!);
+collection.querySelectorAll(".hero").forEach((hero) => nearDeck.observe(hero));
 
 for (const id of disciplines) {
   const host = artwork(id);
@@ -264,3 +264,26 @@ controls.forEach((button) =>
     );
   }),
 );
+
+const menu = document.querySelector<HTMLButtonElement>("#menu-switch")!;
+const navigation = document.querySelector<HTMLElement>(".sections")!;
+menu.hidden = false;
+function setMenu(open: boolean) {
+  menu.setAttribute("aria-expanded", String(open));
+}
+menu.addEventListener("click", () =>
+  setMenu(menu.getAttribute("aria-expanded") !== "true"),
+);
+document.addEventListener("click", (e) => {
+  if (!menu.contains(e.target as Node)) setMenu(false);
+});
+document.addEventListener("focusin", (e) => {
+  if (e.target !== menu && !navigation.contains(e.target as Node))
+    setMenu(false);
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && menu.getAttribute("aria-expanded") === "true") {
+    setMenu(false);
+    menu.focus();
+  }
+});

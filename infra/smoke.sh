@@ -6,7 +6,7 @@ id=$(docker run --rm -d --read-only --cap-drop ALL --security-opt no-new-privile
 trap 'docker stop "$id" >/dev/null' EXIT
 url="http://$(docker port "$id" 8080/tcp)/"
 html=$(curl --retry 5 --retry-connrefused -fsS "$url")
-echo "$html" | grep -q 'Jakub Zeman'
+printf '%s\n' "$html" | grep -F 'Jakub Zeman' >/dev/null
 headers=$(curl -fsSI "$url")
 echo "$headers" | grep -iq "^content-security-policy: default-src 'none'"
 echo "$headers" | grep -iq "^x-content-type-options: nosniff"

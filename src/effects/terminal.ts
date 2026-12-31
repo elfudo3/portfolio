@@ -109,12 +109,12 @@ void main(){
 }`;
 
 // The host tints the monochrome field with a CSS blend layer.
-export function startTerminal(canvas: HTMLCanvasElement) {
+function startTerminal(canvas: OffscreenCanvas) {
   const gl = canvas.getContext("webgl2", {
     alpha: true,
     antialias: false,
     depth: false,
-    preserveDrawingBuffer: true,
+    preserveDrawingBuffer: false,
   });
   if (!gl) return;
   const program = shaderProgram(gl, vertex, fragment);
@@ -131,7 +131,7 @@ export function startTerminal(canvas: HTMLCanvasElement) {
     last = 0,
     frame = 0,
     count = 0;
-  function resize() {
+  function resize(innerWidth: number, innerHeight: number) {
     const density = Math.min(1, 1600 / innerWidth);
     canvas.width = Math.round(innerWidth * density);
     canvas.height = Math.round(innerHeight * density);
@@ -152,30 +152,22 @@ export function startTerminal(canvas: HTMLCanvasElement) {
     gl!.clear(gl!.COLOR_BUFFER_BIT);
     gl!.drawArrays(gl!.POINTS, 0, count);
   }
-  function sync() {
-    cancelAnimationFrame(frame);
-    const on = document.body.dataset.motion === "on" && !gl!.isContextLost();
-    canvas.hidden = !on;
-    if (on && !document.hidden) frame = requestAnimationFrame(paint);
-  }
-  window.addEventListener(
-    "pointermove",
-    (e) => {
-      x = e.clientX / innerWidth;
-      y = e.clientY / innerHeight;
-    },
-    { passive: true },
-  );
-  document.documentElement.addEventListener("pointerleave", () => {
-    x = y = -1;
-  });
-  document.addEventListener("visibilitychange", sync);
-  document.addEventListener("motionchange", sync);
   canvas.addEventListener("webglcontextlost", () => {
     cancelAnimationFrame(frame);
-    canvas.hidden = true;
+    postMessage("lost");
   });
-  window.addEventListener("resize", resize);
-  resize();
-  sync();
+  self.onmessage = ({ data }) => {
+    if (data.width) resize(data.width, data.height);
+    if ("x" in data) {
+      x = data.x;
+      y = data.y;
+    }
+    if ("run" in data) {
+      cancelAnimationFrame(frame);
+      if (data.run && !gl.isContextLost()) frame = requestAnimationFrame(paint);
+    }
+  };
+  postMessage("ready");
 }
+
+self.onmessage = ({ data }) => startTerminal(data.canvas);

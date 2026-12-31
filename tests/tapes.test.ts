@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { disciplines, selectedTape } from "../src/disciplines";
+import { disciplines, selectedTape, stepTape } from "../src/disciplines";
 import { readFileSync, readdirSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 describe("permalinks", () => {
@@ -24,4 +24,8 @@ it("serves external scripts and styles under the static CSP and script budget", 
       0,
     );
   expect(size).toBeLessThan(30 * 1024);
+});
+it("wraps seamlessly at either end of the collection", () => {
+  expect(stepTape("software", -1)).toBe("security");
+  expect(stepTape("security", 1)).toBe("software");
 });

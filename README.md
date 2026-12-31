@@ -1,6 +1,6 @@
 # elfudo
 
-Jakub Zeman’s single-page portfolio. Select **Software**, **Networks**, **Data** or **Security** to change the cassette, projects and skills. Each edition has a shareable fragment, from `/#software` to `/#security`.
+Jakub Zeman’s single-page portfolio opens on his profile. Scroll to the tapes, drag a cassette horizontally or use the arrow keys on a tape link. The four editions have shareable links at `/#software`, `/#network`, `/#data` and `/#security`. The Motion control remembers the visitor’s preference. System reduced motion takes precedence.
 
 ## Local development
 
@@ -18,7 +18,8 @@ Open the URL printed by Astro. Run `pnpm build` and `pnpm preview` to inspect th
 
 ## Editing the portfolio
 
-- Edit roles, introductions and skills in `src/disciplines.ts`.
+- Edit the introduction in `src/components/Profile.astro` and the timeline, education and leadership in `src/components/Experience.astro`. Update both when the internship begins.
+- Maintain the technology directory and icon mapping in `src/stack.ts`. Choose skills from that directory for each tape in `src/disciplines.ts`.
 - Add a Markdown entry under `src/content/projects/`. Start with an existing entry and choose an unused filename and display order within its discipline. Astro validates the frontmatter and resolves image references at build time.
 - Use `source` for a public HTTPS repository and `evidence` for a real project figure with alt text. The decorative project covers are editorial illustrations. Keep private challenges, credentials, patient images and raw server screenshots out of this repository.
 - Review [artwork sources and generation prompts](docs/artwork.md) before replacing assets. A CV link can be added when a reviewed public PDF is available.
