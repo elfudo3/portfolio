@@ -218,3 +218,11 @@ test("the selected theme follows the visitor from the tape to the profile", asyn
   await page.goBack();
   expect(await accent()).toBe("rgb(255, 174, 66)");
 });
+
+test("the profile presents a single work action", async ({ page }) => {
+  await page.goto("/");
+  const profile = page.locator("#about");
+  await expect(profile.getByRole("link")).toHaveCount(1);
+  await profile.getByRole("link", { name: "Explore my work" }).click();
+  await expect(page.locator("#tapes")).toBeFocused();
+});

@@ -28,8 +28,8 @@
     }
   },
   "dependencies": {
-    "@fontsource-variable/inter": "^6.0.2",
-    "@fontsource-variable/space-grotesk": "^6.0.2",
+    "@fontsource-variable/ibm-plex-sans": "^6.0.2",
+    "@fontsource/chakra-petch": "^6.0.2",
     "@fontsource/ibm-plex-mono": "^6.0.2",
     "astro": "^7.5.5"
   },

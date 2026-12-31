@@ -1,7 +1,6 @@
 ---
 import { Picture } from "astro:assets";
 import portrait from "../assets/jakub.png";
-import Icon from "./Icon.astro";
 ---
 
 <section class="profile" id="about" aria-labelledby="name" tabindex="-1">
@@ -21,10 +20,7 @@ import Icon from "./Icon.astro";
     </p>
     <div class="actions">
       <a class="explore" href="#tapes">
-        Explore tapes <Icon name="down" size={18} />
-      </a>
-      <a class="text-link" href="#experience">
-        Experience <Icon name="down" size={16} />
+        <span aria-hidden="true" class="grip"></span>Explore my work
       </a>
     </div>
   </div>

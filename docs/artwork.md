@@ -2,7 +2,7 @@
 
 The four transparent cassette masters in `src/assets/cassettes` and ten editorial covers in `src/assets/covers` were made using built-in OpenAI image generation. The covers are illustrations. No third-party model is embedded. The 1536 × 1024 cassette sources can be replaced with 2400 × 1600 transparent Blender renders using identical names. Review redistribution rights and add credit before replacing any artwork.
 
-The evidence in `src/assets/projects` comes from Jakub Zeman’s [Terminal Trainer screenshot](https://github.com/elfudo3/terminal_trainer/blob/main/apps/web/docs/screenshot.png) and [exoplanet figure](https://github.com/elfudo3/exoplanet-habitability/blob/main/figures/radius_vs_equilibrium_temp_habitable_scatterplot.png). Retain author ownership. Icons are inline vectors, with brand marks identifying the linked services. Inter, Space Grotesk and IBM Plex Mono are self-hosted under the SIL OFL.
+The evidence in `src/assets/projects` comes from Jakub Zeman’s [Terminal Trainer screenshot](https://github.com/elfudo3/terminal_trainer/blob/main/apps/web/docs/screenshot.png) and [exoplanet figure](https://github.com/elfudo3/exoplanet-habitability/blob/main/figures/radius_vs_equilibrium_temp_habitable_scatterplot.png). Retain author ownership. Icons are inline vectors, with brand marks identifying the linked services. IBM Plex Sans, Chakra Petch and IBM Plex Mono are self-hosted under the SIL OFL.
 
 ## Project logos
 
