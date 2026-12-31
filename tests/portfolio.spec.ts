@@ -136,6 +136,28 @@ test("profile first, team projects, leadership and full stack on mobile", async 
   await expect(page.locator(".reel")).toBeHidden();
 });
 
+test("original project logos remain visible in grid and mobile list views", async ({
+  page,
+}) => {
+  await page.goto("/#software-work");
+  for (const [width, layout] of [
+    [1440, "Grid"],
+    [320, "List"],
+  ] as const) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.getByRole("button", { name: layout + " view" }).click();
+    for (const id of ["wabbit", "poca", "terminal-trainer", "haemofood"]) {
+      const logo = page.locator(`#project-${id} .project-logo`);
+      await logo.scrollIntoViewIfNeeded();
+      await expect(logo).toBeVisible();
+      await logo.evaluate((image: HTMLImageElement) => image.decode());
+    }
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
+});
+
 test("swipe, arrows and cyclic selection work without motion", async ({
   page,
 }) => {

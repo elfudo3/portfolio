@@ -6,7 +6,7 @@ interface Props {
   project: CollectionEntry<"projects">;
 }
 const { project } = Astro.props;
-const { title, tags, summary, cover, evidence, source, challenges } =
+const { title, tags, summary, cover, logo, evidence, source, challenges } =
   project.data;
 const original =
   evidence &&
@@ -21,7 +21,7 @@ const { Content } = await render(project);
 <article class="project" id={"project-" + project.id}>
   <details>
     <summary>
-      <span class="print">
+      <span class:list={["print", { branded: logo }]}>
         <Picture
           src={cover}
           formats={["avif"]}
@@ -31,6 +31,16 @@ const { Content } = await render(project);
           alt=""
           class="cover"
         />
+        {logo && (
+          <Image
+            src={logo}
+            class="project-logo"
+            alt=""
+            width={Math.min(logo.width, 640)}
+            format="webp"
+            quality={92}
+          />
+        )}
         {evidence && (
           <Image
             class="proof"
