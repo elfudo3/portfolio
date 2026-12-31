@@ -89,6 +89,21 @@ function restore() {
   );
 }
 restore();
+// Firefox can resolve the initial fragment while all four static panels
+// still occupy space. Re-align once after hiding the other editions.
+const initialHash = location.hash;
+if (["#" + active, "#" + active + "-work"].includes(initialHash)) {
+  const align = () =>
+    requestAnimationFrame(() => {
+      if (location.hash !== initialHash) return;
+      const target = document.getElementById(initialHash.slice(1))!;
+      const top = target.getBoundingClientRect().top;
+      if (top < 0 || top > innerHeight * 0.5)
+        target.scrollIntoView({ behavior: "instant" });
+    });
+  if (document.readyState === "complete") align();
+  else window.addEventListener("load", align, { once: true });
+}
 // Activate the first tape just once. Scrolling back never resets its colour.
 const enterDeck = new IntersectionObserver(
   (entries) => {
