@@ -1,0 +1,30 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<section class="profile" id="about" aria-labelledby="name" tabindex="-1">
+  <div class="identity">
+    <div class="eyebrow">
+      <span class="beacon"></span>Galway, Ireland
+    </div>
+    <h1 id="name">
+      Jakub
+      <br />
+      Zeman<span aria-hidden="true" class="cursor"></span>
+    </h1>
+    <p>
+      Incoming Tech Intern at <strong>Fidelity Investments</strong>
+      <br />
+      Computer Science at the <strong>University of Galway</strong>
+    </p>
+    <div class="actions">
+      <a class="explore" href="#tapes">
+        Explore tapes <Icon name="down" size={18} />
+      </a>
+      <a class="text-link" href="#experience">
+        Experience <Icon name="down" size={16} />
+      </a>
+    </div>
+  </div>
+  <slot />
+</section>

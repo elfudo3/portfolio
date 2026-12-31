@@ -8,8 +8,10 @@ import data from "../assets/cassettes/data.png";
 import security from "../assets/cassettes/security.png";
 import Icon from "../components/Icon.astro";
 import Project from "../components/Project.astro";
+import Profile from "../components/Profile.astro";
 import Links from "../components/Links.astro";
 import "../styles/site.css";
+import "../styles/projects.css";
 const artwork = { software, network, data, security };
 const projects = (await getCollection("projects")).sort(
   (a, b) => a.data.order - b.data.order,
@@ -21,7 +23,7 @@ const projects = (await getCollection("projects")).sort(
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#141515" />
+    <meta name="theme-color" content="#090e0d" />
     <meta
       name="description"
       content="Explore Jakub Zeman’s software projects, home network, data science experiments and cybersecurity challenges. Four tapes, one portfolio."
@@ -38,139 +40,155 @@ const projects = (await getCollection("projects")).sort(
       <a class="brand" href="/" aria-label="elfudo home">
         <span class="mark" aria-hidden="true"></span>elfudo
       </a>
-      <span class="name">Jakub Zeman</span>
+      <nav class="sections" aria-label="Portfolio">
+        <a href="#tapes">Tapes</a>
+        <a href="#experience">Experience</a>
+        <a href="#education">Education</a>
+        <a href="#stack">Stack</a>
+      </nav>
       <Links />
     </header>
     <main tabindex="-1" id="portfolio" class="wrap">
-      <nav aria-label="Choose a tape">
-        {disciplines.map((id, i) => (
-          <a class="key" data-key={id} href={"#" + id}>
-            <span class="mono">0{i + 1}</span>
-            <Icon name={id} size={21} />
-            {tapes[id].label}
-            <i></i>
-          </a>
-        ))}
-      </nav>
-      {disciplines.map((id, i) => {
-        const tape = tapes[id];
-        const entries = projects.filter((p) => p.data.discipline === id);
-        const [first, last] = tape.role.split(" ");
-        return (
-          <section class="tape" id={id} aria-label={tape.role}>
-            <div class="hero">
-              <div class="copy">
-                <div class="playing mono">
-                  <span class="levels" aria-hidden="true">
-                    <i></i>
-                    <i></i>
-                    <i></i>
-                    <i></i>
-                    <i></i>
-                  </span>
-                  Now playing <span class="dash"></span> Tape 0{i + 1}
+      <Profile />
+      <section class="collection" id="tapes" aria-label="Technical tapes">
+        <div class="section-title">
+          <h2>Technical tapes</h2>
+        </div>
+        <nav class="selectors" aria-label="Choose a tape">
+          {disciplines.map((id, i) => (
+            <a class="key" data-key={id} href={"#" + id}>
+              <span class="mono">0{i + 1}</span>
+              <Icon name={id} size={21} />
+              {tapes[id].label}
+              <i></i>
+            </a>
+          ))}
+        </nav>
+        {disciplines.map((id, i) => {
+          const tape = tapes[id];
+          const entries = projects.filter((p) => p.data.discipline === id);
+          const [first, last] = tape.role.split(" ");
+          return (
+            <section class="tape" id={id} aria-label={tape.role}>
+              <div class="hero">
+                <div class="copy">
+                  <div class="playing mono">
+                    <span class="levels" aria-hidden="true">
+                      <i></i>
+                      <i></i>
+                      <i></i>
+                      <i></i>
+                      <i></i>
+                    </span>
+                    Now playing <span class="dash"></span> Tape 0{i + 1}
+                  </div>
+                  <h3>
+                    {first}
+                    <br />
+                    {last}
+                    <span>.</span>
+                  </h3>
+                  <p>{tape.intro}</p>
+                  <div class="actions">
+                    <a class="explore" href={"#" + id + "-work"}>
+                      Explore projects <Icon name="down" size={18} />
+                    </a>
+                    <a class="about-link" href="#about">
+                      About me
+                    </a>
+                  </div>
                 </div>
-                <h1 aria-label={"elfudo the " + tape.role}>
-                  {first}
-                  <br />
-                  {last}
-                  <span>.</span>
-                </h1>
-                <p>{tape.intro}</p>
-                <div class="actions">
-                  <a class="explore" href={"#" + id + "-work"}>
-                    Explore projects <Icon name="down" size={18} />
-                  </a>
-                  <a class="about-link" href="#about">
-                    About me
-                  </a>
+                <div class="art" aria-hidden="true">
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <span></span>
+                  <Picture
+                    src={artwork[id]}
+                    formats={["avif"]}
+                    fallbackFormat="webp"
+                    quality={82}
+                    widths={[480, 800, 1200]}
+                    sizes="(max-width: 720px) 90vw, (max-width: 1300px) 42vw, 550px"
+                    alt=""
+                    loading={i === 0 ? "eager" : "lazy"}
+                    fetchpriority={i === 0 ? "high" : "auto"}
+                  />
                 </div>
               </div>
-              <div class="art" aria-hidden="true">
-                <span></span>
-                <span></span>
-                <span></span>
-                <span></span>
-                <Picture
-                  src={artwork[id]}
-                  formats={["avif"]}
-                  fallbackFormat="webp"
-                  quality={82}
-                  widths={[480, 800, 1200]}
-                  sizes="(max-width: 720px) 90vw, (max-width: 1300px) 42vw, 550px"
-                  alt=""
-                  loading={i === 0 ? "eager" : "lazy"}
-                  fetchpriority={i === 0 ? "high" : "auto"}
-                />
-              </div>
-            </div>
-            <section
-              class="work"
-              id={id + "-work"}
-              tabindex="-1"
-              aria-labelledby={id + "-title"}
-            >
-              <div class="row">
-                <h2 id={id + "-title"}>
-                  <span class="mark" aria-hidden="true"></span>Selected projects
+              <section
+                class="work"
+                id={id + "-work"}
+                tabindex="-1"
+                aria-labelledby={id + "-title"}
+              >
+                <div class="row">
+                  <h3 class="work-title" id={id + "-title"}>
+                    <span class="mark" aria-hidden="true"></span>Selected
+                    projects
+                  </h3>
+                  <div
+                    class="views"
+                    role="group"
+                    aria-label="Project layout"
+                    hidden
+                  >
+                    <button
+                      type="button"
+                      aria-label="Grid view"
+                      data-layout="grid"
+                      aria-pressed="true"
+                    >
+                      <Icon name="grid" size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label="List view"
+                      data-layout="list"
+                      aria-pressed="false"
+                    >
+                      <Icon name="list" size={19} />
+                    </button>
+                  </div>
+                </div>
+                <div class="projects">
+                  {entries.map((project) => (
+                    <Project project={project} />
+                  ))}
+                </div>
+              </section>
+              <section class="skills">
+                <h2>
+                  <span class="mark" aria-hidden="true"></span>Technical skills
                 </h2>
-                <div
-                  class="views"
-                  role="group"
-                  aria-label="Project layout"
-                  hidden
-                >
-                  <button
-                    type="button"
-                    aria-label="Grid view"
-                    data-layout="grid"
-                    aria-pressed="true"
-                  >
-                    <Icon name="grid" size={18} />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="List view"
-                    data-layout="list"
-                    aria-pressed="false"
-                  >
-                    <Icon name="list" size={19} />
-                  </button>
-                </div>
-              </div>
-              <div class="projects">
-                {entries.map((project) => (
-                  <Project project={project} />
-                ))}
-              </div>
+                <ul>
+                  {tape.skills.map((skill) => (
+                    <li>{skill}</li>
+                  ))}
+                </ul>
+              </section>
             </section>
-            <section class="skills">
-              <h2>
-                <span class="mark" aria-hidden="true"></span>Technical skills
-              </h2>
-              <ul>
-                {tape.skills.map((skill) => (
-                  <li>{skill}</li>
-                ))}
-              </ul>
-            </section>
-          </section>
-        );
-      })}
-      <section id="about" tabindex="-1">
-        <h2>
-          <span class="mark" aria-hidden="true"></span>About me
-        </h2>
+          );
+        })}
+      </section>
+      <section class="chapter" id="experience">
+        <h2>Experience</h2>
+        <p>Incoming Tech Intern at Fidelity Investments</p>
+      </section>
+      <section class="chapter" id="education">
+        <h2>Education</h2>
         <p>
-          I’m Jakub Zeman, also known as elfudo. Linux is the common thread in
-          my work. I use it to build tools, run services and explore how systems
-          behave. When I switch gears, I enjoy exploring a dataset or designing
-          a CTF challenge.
+          BSc Computer Science &amp; Information Technology · University of
+          Galway
         </p>
-        <Links />
+      </section>
+      <section class="chapter" id="stack">
+        <h2>Technology stack</h2>
+        <p>Linux, Java, Python, C, JavaScript and TypeScript</p>
       </section>
     </main>
     <footer class="wrap">
+      <Links />
       <span>© {new Date().getFullYear()} Jakub Zeman</span>
       <a href="#portfolio">
         Back to top <Icon name="up" size={16} />
