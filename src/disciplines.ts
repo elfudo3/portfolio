@@ -1,0 +1,66 @@
+export const disciplines = ["software", "network", "data", "security"] as const;
+export type Discipline = (typeof disciplines)[number];
+
+export function selectedTape(fragment: string): Discipline {
+  return disciplines.find((id) => fragment === "#" + id) ?? "software";
+}
+
+export const tapes = {
+  software: {
+    label: "Software",
+    role: "Software Engineer",
+    intro:
+      "I build developer tools, Linux simulations and web apps. I like getting close to the systems that make them work.",
+    skills: [
+      "TypeScript",
+      "Bash",
+      "Linux",
+      "Git",
+      "API integration",
+      "Automated testing",
+    ],
+  },
+  network: {
+    label: "Networks",
+    role: "Network Engineer",
+    intro:
+      "I work with Linux, containers and the network paths that connect a home server to the public web.",
+    skills: [
+      "Linux administration",
+      "Docker networking",
+      "DNS",
+      "HTTPS",
+      "Service isolation",
+    ],
+  },
+  data: {
+    label: "Data",
+    role: "Data Scientist",
+    intro:
+      "I use data to explore questions about distant planets and medical images, and to understand where a model’s predictions fall short.",
+    skills: [
+      "Python",
+      "Exploratory analysis",
+      "Visualisation",
+      "Transfer learning",
+      "Model evaluation",
+    ],
+  },
+  security: {
+    label: "Security",
+    role: "Cybersecurity Practitioner",
+    intro:
+      "I practise web application penetration testing and work extensively with Linux. I’ve written three CTF challenges in digital forensics and cryptography.",
+    skills: [
+      "Web penetration testing",
+      "Linux",
+      "Bash",
+      "Digital forensics",
+      "Cryptography",
+      "CTF design",
+    ],
+  },
+} satisfies Record<
+  Discipline,
+  { label: string; role: string; intro: string; skills: string[] }
+>;
