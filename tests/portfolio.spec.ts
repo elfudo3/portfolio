@@ -310,3 +310,19 @@ test("projects with and without screenshots animate open and closed", async ({
     await expect(card.locator(".notes")).toBeHidden();
   }
 });
+
+test("education and leadership prioritise the essentials on mobile", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#education");
+  const chapter = page.locator("#education");
+  await expect(chapter.getByText("University of Galway")).toBeVisible();
+  await expect(chapter.getByText("99%")).toBeHidden();
+  const height =
+    (await page.locator("footer").boundingBox())!.y -
+    (await chapter.boundingBox())!.y;
+  expect(height).toBeLessThan(1732);
+  await chapter.getByText("Selected module results").click();
+  await expect(chapter.getByText("99%")).toBeVisible();
+});

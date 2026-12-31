@@ -15,13 +15,13 @@ const roles = [
     organisation: "CompSoc",
     role: "Public Relations Officer & CTF Challenge Designer",
     date: "Committee",
-    text: "I promote events, workshops and talks for the University of Galway Computer Society. I’ve also designed three capture-the-flag challenges, two in digital forensics and one in cryptography.",
+    text: "I promote University of Galway Computer Society events and designed three CTF challenges, two in digital forensics and one in cryptography.",
   },
   {
     organisation: "Harvey Norman",
     role: "Salesperson",
     date: "Apr 2022 – May 2025",
-    text: "I helped customers choose beds and mattresses and handled after-sales queries and technical support.",
+    text: "I advised customers on beds and mattresses and provided after-sales support.",
   },
 ];
 const grades = [
@@ -37,7 +37,7 @@ const grades = [
   <h2>Experience</h2>
   <ol class="timeline">
     {roles.map((item) => (
-      <li data-reveal>
+      <li>
         <span class="date mono">{item.date}</span>
         <div>
           <h3>{item.organisation}</h3>
@@ -49,230 +49,191 @@ const grades = [
   </ol>
 </section>
 <section class="chapter" id="education" tabindex="-1">
-  <h2>Education</h2>
-  <div class="education" data-reveal>
+  <h2>Education &amp; leadership</h2>
+  <div class="education">
     <div>
-      <div class="mono date">2024 – Present</div>
+      <div class="date mono">2024 – Present</div>
       <h3>University of Galway</h3>
       <div class="role">BSc Computer Science &amp; Information Technology</div>
       <p>
-        I earned straight As and First Class Honours in both first and second
-        year. I’m on track for a first-class degree.
+        I earned straight As and <strong>First Class Honours</strong> in both
+        first and second year. I’m on track for a first-class degree.
       </p>
       <p>
-        Scholarship recipient in the <strong>top 6%</strong> of Science &amp;
-        Engineering students.
+        I received a scholarship as one of the <strong>top 6%</strong> of
+        Science &amp; Engineering students.
       </p>
     </div>
-    <div>
-      <div class="mono date">2023 – 2024</div>
-      <h3>Galway Technical Institute</h3>
-      <div class="role">PLC in Software Development</div>
-      <p>I finished top of my class with distinctions in every module.</p>
-    </div>
-  </div>
-  <h3 class="grade-label mono">Selected module results</h3>
-  <dl class="grades" data-reveal>
-    {grades.map(([name, grade]) => (
-      <div>
-        <dt>{name}</dt>
-        <dd>
-          {grade}
-          <span>%</span>
-        </dd>
-      </div>
-    ))}
-  </dl>
-</section>
-<section class="chapter" id="leadership" tabindex="-1">
-  <h2>Leadership</h2>
-  <div class="leadership" data-reveal>
-    <div>
-      <h3>Student representation</h3>
+    <div id="leadership" tabindex="-1">
+      <div class="date mono">Student representation</div>
+      <h3>Class representative</h3>
       <p>
-        I’m the elected Computer Science class representative. I also represent
-        undergraduates at Computer Science Board meetings, bringing student
-        feedback directly to staff.
-      </p>
-    </div>
-    <div>
-      <h3>Peer learning</h3>
-      <p>
-        As a CÉIM Leader in 2025–26, I led weekly sessions for first-year
-        students, helping them work through course material and settle into
-        university life.
-      </p>
-    </div>
-    <div>
-      <h3>Teams &amp; societies</h3>
-      <p>
-        Alongside my work on the CompSoc committee, I led the four-person Wabbit
-        team, from assigning roles and running sprint meetings to deploying the
-        app.
+        I’m the elected representative for my Computer Science class. I also
+        represent undergraduates at Computer Science Board meetings, bringing
+        student feedback directly to staff.
       </p>
     </div>
   </div>
+  <details>
+    <summary>Selected module results</summary>
+    <dl>
+      {grades.map(([name, grade]) => (
+        <div>
+          <dt>{name}</dt>
+          <dd>{grade}%</dd>
+        </div>
+      ))}
+    </dl>
+  </details>
+  <details>
+    <summary>Galway Technical Institute</summary>
+    <p>
+      I finished top of my class in the 2023–24 PLC in Software Development,
+      with distinctions in every module.
+    </p>
+  </details>
+  <details>
+    <summary>Peer learning &amp; team leadership</summary>
+    <p>
+      As a CÉIM Leader in 2025–26, I led weekly sessions for first-year
+      students, helping them work through course material and settle into
+      university life.
+    </p>
+    <p>
+      Alongside my work on the CompSoc committee, I led the four-person Wabbit
+      team, from assigning roles and running sprint meetings to deploying the
+      app.
+    </p>
+  </details>
 </section>
 <style>
   h2 {
     margin-bottom: clamp(36px, 4vw, 60px);
   }
   h3 {
-    font-size: clamp(24px, 2.4vw, 34px);
-    line-height: 1.12;
-    letter-spacing: -0.04em;
+    font-size: clamp(23px, 2.1vw, 31px);
+    line-height: 1.16;
+    letter-spacing: -0.025em;
   }
   .date {
     color: var(--accent);
     font-size: 12px;
   }
-  .timeline li,
-  .education,
-  .leadership {
-    display: grid;
-    gap: clamp(30px, 5vw, 88px);
-  }
   .timeline li {
+    display: grid;
     grid-template-columns: 24% 1fr;
-    padding-block: 32px;
-    border-top: 1px solid #ffffff19;
+    gap: 4%;
+    position: relative;
+    padding: 0 0 42px 32px;
   }
-  .timeline li:first-child {
-    padding-top: 0;
-    border-top: none;
-  }
-  .timeline li .date {
-    padding-top: 7px;
-  }
-  .timeline li:first-child .date:before {
+  .timeline li:not(:last-child)::before {
     content: "";
-    background: var(--accent);
+    position: absolute;
+    top: 10px;
+    left: 4px;
+    width: 1px;
+    height: 100%;
+    background: var(--line);
+  }
+  .timeline li::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 0;
     width: 7px;
     height: 7px;
-    display: inline-block;
     border-radius: 50%;
-    margin-right: 12px;
+    border: 1px solid var(--accent);
+    background: var(--bg);
+  }
+  .timeline li:first-child::after {
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
   }
   .timeline li:first-child h3 {
     color: var(--accent);
   }
-  .timeline li:last-child h3 {
-    font-size: 24px;
-    color: var(--muted);
+  .timeline li .date {
+    padding-top: 5px;
   }
   .timeline li:last-child {
     padding-bottom: 0;
-  }
-  .timeline li:last-child .date {
     color: var(--muted);
   }
+  .timeline li:last-child h3 {
+    font-size: 22px;
+  }
   .role {
-    font-size: clamp(16px, 1.4vw, 20px);
-    margin-top: 7px;
-    letter-spacing: -0.025em;
+    font-size: clamp(16px, 1.3vw, 19px);
+    margin-top: 5px;
   }
   p {
     margin-top: 12px;
-    max-width: 65ch;
+    max-width: 62ch;
   }
   .education {
+    display: grid;
     grid-template-columns: 1fr 1fr;
+    gap: 8%;
+    margin-bottom: 42px;
   }
   .education h3 {
-    margin-top: 15px;
+    margin-top: 12px;
   }
-  .grade-label {
-    font-size: 13px;
-    color: var(--muted);
-    margin: 56px 0 20px;
-  }
-  .grades {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    margin: 0;
+  details {
     border-top: 1px solid var(--line);
-    padding-top: 26px;
-    gap: 20px;
   }
-  .grades div {
+  summary {
     display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
-    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 17px;
+    font-weight: 550;
+    padding-block: 18px;
+    gap: 16px;
+  }
+  summary:after {
+    content: "+";
+    font: 22px var(--mono);
+    color: var(--accent);
+  }
+  details[open] summary:after {
+    content: "−";
+  }
+  details p:last-child {
+    margin-bottom: 26px;
+  }
+  dl {
+    margin: 0 0 24px;
+    max-width: 600px;
+  }
+  dl div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    color: var(--muted);
   }
   dd {
-    font: 550 clamp(44px, 4.6vw, 74px)/1 var(--display);
-    letter-spacing: -0.06em;
-    margin: 0;
-  }
-  dd span {
+    font: 500 18px var(--mono);
     color: var(--accent);
-    font-size: 0.64em;
-    margin-left: 0.06em;
-  }
-  dt {
-    font-size: 14px;
-    color: var(--muted);
-    line-height: 1.4;
-  }
-  .leadership {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4%;
-  }
-  .leadership h3 {
-    font-size: clamp(22px, 1.9vw, 27px);
   }
   @media (max-width: 760px) {
     .timeline li,
-    .education,
-    .leadership {
+    .education {
       grid-template-columns: 1fr;
-      gap: 28px;
+      gap: 32px;
     }
     .timeline li {
-      gap: 12px;
-      padding-block: 22px;
+      gap: 10px;
+      padding-left: 22px;
+      padding-bottom: 32px;
+    }
+    .timeline li .date {
+      padding-top: 4px;
     }
     p {
       font-size: 15px;
     }
-    .grades {
-      grid-template-columns: 1fr;
-      gap: 0;
-      padding: 0;
-    }
-    .grades div {
-      flex-direction: row;
-      align-items: center;
-      justify-content: space-between;
-      border-bottom: 1px solid #ffffff15;
-      padding: 15px 0;
-    }
-    dd {
-      font-size: 34px;
-    }
   }
 </style>
-<script>
-  const observer = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        observer.unobserve(entry.target);
-        if (document.body.dataset.motion === "on") {
-          entry.target.animate(
-            [
-              { opacity: 0.55, transform: "translateY(12px)" },
-              { opacity: 1, transform: "translateY(0)" },
-            ],
-            { duration: 420, easing: "ease-out" },
-          );
-        }
-      }
-    },
-    { threshold: 0.08 },
-  );
-  document
-    .querySelectorAll("[data-reveal]")
-    .forEach((el) => observer.observe(el));
-</script>
