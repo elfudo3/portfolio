@@ -9,6 +9,7 @@ import security from "../assets/cassettes/security.png";
 import Icon from "../components/Icon.astro";
 import Project from "../components/Project.astro";
 import Profile from "../components/Profile.astro";
+import Experience from "../components/Experience.astro";
 import Links from "../components/Links.astro";
 import "../styles/site.css";
 import "../styles/projects.css";
@@ -47,6 +48,7 @@ const projects = (await getCollection("projects")).sort(
         <a href="#tapes">Tapes</a>
         <a href="#experience">Experience</a>
         <a href="#education">Education</a>
+        <a href="#leadership">Leadership</a>
         <a href="#stack">Stack</a>
       </nav>
       <div class="tools">
@@ -59,7 +61,12 @@ const projects = (await getCollection("projects")).sort(
     </header>
     <main tabindex="-1" id="portfolio" class="wrap">
       <Profile />
-      <section class="collection" id="tapes" aria-label="Technical tapes">
+      <section
+        class="collection"
+        id="tapes"
+        tabindex="-1"
+        aria-label="Technical tapes"
+      >
         <div class="section-title">
           <h2>Technical tapes</h2>
           <div class="transport" hidden>
@@ -185,17 +192,7 @@ const projects = (await getCollection("projects")).sort(
           );
         })}
       </section>
-      <section class="chapter" id="experience">
-        <h2>Experience</h2>
-        <p>Incoming Tech Intern at Fidelity Investments</p>
-      </section>
-      <section class="chapter" id="education">
-        <h2>Education</h2>
-        <p>
-          BSc Computer Science &amp; Information Technology · University of
-          Galway
-        </p>
-      </section>
+      <Experience />
       <section class="chapter" id="stack">
         <h2>Technology stack</h2>
         <p>Linux, Java, Python, C, JavaScript and TypeScript</p>
