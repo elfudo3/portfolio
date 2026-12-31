@@ -246,7 +246,14 @@ h1 {
   font-weight: 700;
   margin: 27px 0 32px -0.05em;
 }
-.cursor {
+.name-text {
+  display: block;
+  white-space: pre-line;
+  min-height: 1.76em;
+  align-content: center;
+}
+.name-text::after {
+  content: "";
   display: inline-block;
   background: var(--accent);
   width: 0.36em;
@@ -397,7 +404,7 @@ h2 {
   font-size: clamp(16px, 1.28vw, 18px);
   max-width: 45ch;
 }
-.copy h3 span,
+.copy h3::after,
 .source,
 .count {
   color: var(--accent);
@@ -911,4 +918,30 @@ body {
   filter: drop-shadow(0 0 9px var(--accent));
   mask-image: linear-gradient(transparent, black, transparent);
   animation: edge-hint 0.95s both;
+}
+
+.role-name::after {
+  content: ".";
+}
+@media (min-width: 761px) {
+  .role-name {
+    word-spacing: 50vw;
+  }
+}
+.cipher-word {
+  white-space: nowrap;
+}
+.cipher-word [data-glyph] {
+  position: relative;
+  color: transparent;
+}
+.cipher-word [data-glyph]::after {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  content: attr(data-glyph);
+  color: var(--accent);
+  opacity: 0.78;
+  font-size: 0.8em;
+  line-height: 1.2;
 }

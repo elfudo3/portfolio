@@ -90,7 +90,7 @@ const projects = (await getCollection("projects")).sort(
         {disciplines.map((id, i) => {
           const tape = tapes[id];
           const entries = projects.filter((p) => p.data.discipline === id);
-          const [first, last] = tape.role.split(" ");
+
           return (
             <section class="tape" id={id} aria-label={tape.role}>
               <div class="hero">
@@ -108,11 +108,7 @@ const projects = (await getCollection("projects")).sort(
                       {["SYS-01", "NET-02", "DAT-03", "SEC-04"][i]}
                     </span>
                   </div>
-                  <h3>
-                    {first} <br />
-                    {last}
-                    <span>.</span>
-                  </h3>
+                  <h3 class="role-name">{tape.role}</h3>
                   <p>{tape.intro}</p>
                 </div>
                 <div class="art" aria-hidden="true">

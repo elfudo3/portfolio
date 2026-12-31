@@ -66,7 +66,7 @@ Edit the reference photograph into an exquisite isolated retro holographic portr
 
 ## Motion
 
-The local shaders adapt the [React Bits](https://reactbits.dev/) Faulty Terminal glyphs and noise field and the Liquid Drag lens for the portfolio. The [MIT + Commons Clause terms](../public/react-bits-license.txt) accompany the website. Do not redistribute these effects as a component kit.
+The local shaders adapt the [React Bits](https://reactbits.dev/) Faulty Terminal glyphs and noise field, the Liquid Drag lens and the sequential Decrypted Text animation for the portfolio. The [MIT + Commons Clause terms](../public/react-bits-license.txt) accompany the website. Do not redistribute these effects as a component kit.
 
 ### Wabbit
 

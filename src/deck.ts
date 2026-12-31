@@ -1,3 +1,4 @@
+import { setupHeadings } from "./effects/decrypt";
 import "./effects/motion";
 import {
   disciplines,
@@ -272,3 +273,5 @@ document.addEventListener("keydown", (e) => {
     menu.focus();
   }
 });
+
+setupHeadings();
