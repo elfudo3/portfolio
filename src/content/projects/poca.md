@@ -5,6 +5,7 @@ order: 2
 summary: A personal finance platform built by our software engineering team. I worked on market data and the investment portfolio.
 tags: [Java, Spring Boot, React]
 cover: ../../assets/covers/poca.png
+logo: ../../assets/logos/poca.png
 source: https://github.com/cool-coders-club-party/finance-tracker
 ---
 

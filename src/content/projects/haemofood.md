@@ -5,6 +5,7 @@ order: 4
 summary: A team project that helps people with haemochromatosis look up iron in food.
 tags: [React, REST API, Vitest]
 cover: ../../assets/covers/food.png
+logo: ../../assets/logos/haemofood.png
 source: https://github.com/elfudo3/haemoFood
 ---
 

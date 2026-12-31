@@ -13,6 +13,7 @@ const projects = defineCollection({
       summary: z.string().min(1),
       tags: z.array(z.string().min(1)).min(1),
       cover: image(),
+      logo: image().optional(),
       source: z.url({ protocol: /^https$/ }).optional(),
       evidence: z
         .object({ figure: image(), alt: z.string().min(1) })

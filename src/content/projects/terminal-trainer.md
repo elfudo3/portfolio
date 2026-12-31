@@ -5,6 +5,7 @@ order: 3
 summary: A simulated Linux shell for practising commands and Git on the web and mobile.
 tags: [TypeScript, Linux, Git]
 cover: ../../assets/covers/terminal.png
+logo: ../../assets/logos/terminal-trainer.png
 source: https://github.com/elfudo3/terminal_trainer
 evidence:
   figure: ../../assets/projects/terminal.png
