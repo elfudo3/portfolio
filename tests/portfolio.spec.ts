@@ -280,3 +280,33 @@ test("each tape displays a different logo-only technology strip", async ({
     ).toBeVisible();
   }
 });
+
+test("projects with and without screenshots animate open and closed", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#software-work");
+  for (const name of ["Wabbit.social", "Terminal Trainer"]) {
+    const card = page.getByRole("article").filter({ hasText: name }).first();
+    const control = card.locator("summary");
+    await control.press("Enter");
+    await expect(card.locator(".notes p").first()).toBeVisible();
+    await expect
+      .poll(
+        () =>
+          card.evaluate((el) =>
+            el
+              .getAnimations({ subtree: true })
+              .some((a) =>
+                (a.effect as KeyframeEffect)
+                  .getKeyframes()
+                  .some((k) => k.height !== undefined),
+              ),
+          ),
+        { timeout: 800 },
+      )
+      .toBeTruthy();
+    await control.press("Space");
+    await expect(card.locator(".notes")).toBeHidden();
+  }
+});

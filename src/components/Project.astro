@@ -70,82 +70,106 @@ const { Content } = await render(project);
         </span>
       </span>
     </summary>
-    <div class="notes">
-      <Content />
-      {project.id === "home" && (
-        <ol class="path" aria-label="Deployment path">
-          {[
-            "Browser · HTTPS",
-            "Cloudflare edge",
-            "Outbound tunnel",
-            "Caddy · static files",
-          ].map((node) => (
-            <li>{node}</li>
-          ))}
-        </ol>
-      )}
-      {original && evidence && (
-        <a
-          class="source"
-          aria-label={"Open figure. " + evidence.alt}
-          href={original.src}
-        >
-          Open figure
-        </a>
-      )}
-      {source && (
-        <a class="source" href={source}>
-          View on GitHub
-        </a>
-      )}
+    <div class="expand">
+      <div class="notes">
+        <Content />
+        {project.id === "home" && (
+          <ol class="path" aria-label="Deployment path">
+            {[
+              "Browser · HTTPS",
+              "Cloudflare edge",
+              "Outbound tunnel",
+              "Caddy · static files",
+            ].map((node) => (
+              <li>{node}</li>
+            ))}
+          </ol>
+        )}
+        {original && evidence && (
+          <a
+            class="source"
+            aria-label={"Open figure. " + evidence.alt}
+            href={original.src}
+          >
+            Open figure
+          </a>
+        )}
+        {source && (
+          <a class="source" href={source}>
+            View on GitHub
+          </a>
+        )}
+      </div>
     </div>
   </details>
 </article>
 <script>
-  // A coarse pixel wipe reveals the actual project evidence on expansion.
-  document.querySelectorAll<HTMLImageElement>(".proof").forEach((proof) => {
-    const details = proof.closest("details")!;
-    const print = proof.parentElement!;
-    let frame = 0;
-    const pixels = document.createElement("canvas");
-    pixels.width = 28;
-    pixels.height = 14;
-    const ctx = pixels.getContext("2d");
-    details.addEventListener("toggle", () => {
-      cancelAnimationFrame(frame);
-      pixels.remove();
-      if (
-        !ctx ||
-        !details.open ||
-        document.body.dataset.motion !== "on" ||
-        !print.clientWidth
-      )
-        return;
-      const start = performance.now();
-      print.append(pixels);
-      const colors = [
-        "#121816",
-        "#34413d",
-        getComputedStyle(print).getPropertyValue("--accent"),
-      ];
-      const tiles = Array.from({ length: pixels.width * pixels.height }, () =>
-        Math.random(),
-      );
-      function reveal(now: number) {
-        const progress = (now - start) / 340;
-        if (progress >= 1 || document.body.dataset.motion !== "on") {
-          pixels.remove();
-          return;
+  document
+    .querySelectorAll<HTMLDetailsElement>(".project details")
+    .forEach((details) => {
+      const trigger = details.querySelector("summary")!;
+      const content = details.querySelector<HTMLElement>(".expand")!;
+      const print = details.querySelector<HTMLElement>(".print")!;
+      let animation: Animation | undefined;
+      let opening = false;
+      let frame = 0;
+      const pixels = document.createElement("canvas");
+      pixels.width = 28;
+      pixels.height = 14;
+      const ctx = pixels.getContext("2d");
+      trigger.addEventListener("click", (event) => {
+        if (document.body.dataset.motion !== "on" || !content.animate) return;
+        event.preventDefault();
+        const initial = details.open
+          ? content.getBoundingClientRect().height
+          : 0;
+        opening = animation ? !opening : !details.open;
+        animation?.cancel();
+        details.open = true;
+        const duration = opening ? 360 : 260;
+        animation = content.animate(
+          [
+            { height: initial + "px", opacity: initial ? 1 : 0 },
+            {
+              height: (opening ? content.scrollHeight : 0) + "px",
+              opacity: opening ? 1 : 0,
+            },
+          ],
+          { duration, easing: "cubic-bezier(.22,.7,.25,1)" },
+        );
+        animation.onfinish = () => {
+          details.open = opening;
+          animation = undefined;
+        };
+        cancelAnimationFrame(frame);
+        pixels.remove();
+        if (!ctx || !print.clientWidth) return;
+        const start = performance.now();
+        print.append(pixels);
+        const colors = [
+          "#121816",
+          "#34413d",
+          getComputedStyle(print).getPropertyValue("--accent"),
+        ];
+        const tiles = Array.from({ length: pixels.width * pixels.height }, () =>
+          Math.random(),
+        );
+        function reveal(now: number) {
+          const progress = (now - start) / duration;
+          if (progress >= 1 || document.body.dataset.motion !== "on") {
+            pixels.remove();
+            return;
+          }
+          ctx!.clearRect(0, 0, pixels.width, pixels.height);
+          tiles.forEach((value, i) => {
+            if (value < progress || value > progress + 0.44) return;
+            ctx!.fillStyle = colors[i % 3];
+            ctx!.fillRect(i % pixels.width, Math.floor(i / pixels.width), 1, 1);
+          });
+          frame = requestAnimationFrame(reveal);
         }
-        ctx!.clearRect(0, 0, pixels.width, pixels.height);
-        tiles.forEach((value, i) => {
-          if (value < progress) return;
-          ctx!.fillStyle = colors[i % 3];
-          ctx!.fillRect(i % pixels.width, Math.floor(i / pixels.width), 1, 1);
-        });
-        frame = requestAnimationFrame(reveal);
-      }
-      reveal(start);
+        reveal(start);
+      });
+      document.addEventListener("motionchange", () => animation?.finish());
     });
-  });
 </script>
