@@ -2,7 +2,11 @@ export const disciplines = ["software", "network", "data", "security"] as const;
 export type Discipline = (typeof disciplines)[number];
 
 export function selectedTape(fragment: string): Discipline {
-  return disciplines.find((id) => fragment === "#" + id) ?? "software";
+  return (
+    disciplines.find(
+      (id) => fragment === "#" + id || fragment === "#" + id + "-work",
+    ) ?? "software"
+  );
 }
 
 export const tapes = {

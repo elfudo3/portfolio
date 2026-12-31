@@ -1,0 +1,74 @@
+---
+import { render, type CollectionEntry } from "astro:content";
+import { Picture, Image } from "astro:assets";
+import Icon from "./Icon.astro";
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+const { project } = Astro.props;
+const { title, tags, summary, cover, evidence, source, challenges } =
+  project.data;
+const { Content } = await render(project);
+---
+
+<article class="project">
+  <details>
+    <summary aria-label={"Project details: " + title}>
+      <Picture
+        src={cover}
+        formats={["avif"]}
+        fallbackFormat="webp"
+        widths={[400, 800]}
+        sizes="(max-width: 720px) 90vw, 44vw"
+        alt=""
+        class="cover"
+      />
+      <span class="description">
+        {challenges && (
+          <span class="count mono">
+            0{challenges} {challenges === 1 ? "challenge" : "challenges"}{" "}
+            authored
+          </span>
+        )}
+        <span class="project-title">
+          {title}
+          <Icon name="plus" size={23} />
+        </span>
+        <span class="synopsis">{summary}</span>
+        <span class="tags">
+          {tags.map((tag) => (
+            <span>{tag}</span>
+          ))}
+        </span>
+      </span>
+    </summary>
+    <div class="notes">
+      <Content />
+      {project.id === "home" && (
+        <ol class="path" aria-label="Deployment path">
+          {[
+            "Browser · HTTPS",
+            "Cloudflare edge",
+            "Outbound tunnel",
+            "Caddy · static files",
+          ].map((node) => (
+            <li>{node}</li>
+          ))}
+        </ol>
+      )}
+      {evidence && (
+        <Image
+          src={evidence.figure}
+          alt={evidence.alt}
+          width={1000}
+          format="webp"
+        />
+      )}
+      {source && (
+        <a class="source" href={source}>
+          View on GitHub <Icon name="external" size={17} />
+        </a>
+      )}
+    </div>
+  </details>
+</article>
