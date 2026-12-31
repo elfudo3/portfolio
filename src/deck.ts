@@ -1,3 +1,4 @@
+import "./effects/motion";
 import { selectedTape } from "./disciplines";
 
 const panels = document.querySelectorAll<HTMLElement>(".tape");
@@ -6,6 +7,7 @@ const keys = document.querySelectorAll<HTMLAnchorElement>("[data-key]");
 function syncTape() {
   const id = selectedTape(location.hash);
   document.body.dataset.active = id;
+  document.dispatchEvent(new Event("tapechange"));
   panels.forEach((panel) => (panel.hidden = panel.id !== id));
   keys.forEach((key) => {
     if (key.dataset.key === id) key.setAttribute("aria-current", "page");
