@@ -77,16 +77,3 @@ document.documentElement.addEventListener("pointerleave", () =>
 );
 if (document.readyState === "complete") syncField();
 else window.addEventListener("load", syncField, { once: true });
-const collection = document.querySelector("#tapes")!;
-function updateTheme() {
-  const box = collection.getBoundingClientRect();
-  const inDeck =
-    box.top < innerHeight * 0.55 && box.bottom > innerHeight * 0.35;
-  document.body.dataset.theme = inDeck
-    ? document.body.dataset.active
-    : "profile";
-}
-window.addEventListener("scroll", updateTheme, { passive: true });
-window.addEventListener("resize", updateTheme);
-document.addEventListener("tapechange", updateTheme);
-requestAnimationFrame(updateTheme);

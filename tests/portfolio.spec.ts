@@ -199,3 +199,22 @@ test("animation preferences persist and all logos can pause", async ({
   await expect(page.locator(".terminal canvas")).toBeHidden();
   await expect(page.locator(".reel")).toBeHidden();
 });
+
+test("the selected theme follows the visitor from the tape to the profile", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const accent = () =>
+    page.locator(".eyebrow").evaluate((el) => getComputedStyle(el).color);
+  expect(await accent()).toBe("rgb(121, 255, 209)");
+  await page
+    .getByRole("link", { name: "Software", exact: false })
+    .first()
+    .click();
+  expect(await accent()).toBe("rgb(255, 174, 66)");
+  await page.locator('[data-key="network"]').click();
+  await page.locator("#about").scrollIntoViewIfNeeded();
+  expect(await accent()).toBe("rgb(69, 217, 235)");
+  await page.goBack();
+  expect(await accent()).toBe("rgb(255, 174, 66)");
+});

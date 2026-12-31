@@ -33,7 +33,7 @@ let dragging:
   | undefined;
 let serialAnimation = 0;
 
-function show(id: Discipline) {
+function show(id: Discipline, theme: Discipline | "profile" = id) {
   active = id;
   for (const name of disciplines) panel(name).hidden = name !== id;
   for (const key of keys) {
@@ -41,7 +41,7 @@ function show(id: Discipline) {
     else key.removeAttribute("aria-current");
   }
   document.body.dataset.active = id;
-  document.dispatchEvent(new Event("tapechange"));
+  document.body.dataset.theme = theme;
 }
 function cancel() {
   dragging = undefined;
@@ -113,9 +113,23 @@ function settleGlass(start: number, dir: number, y: number) {
 }
 function restore() {
   cancel();
-  show(selectedTape(location.hash));
+  const id = selectedTape(location.hash);
+  show(
+    id,
+    ["#" + id, "#" + id + "-work"].includes(location.hash) ? id : "profile",
+  );
 }
 restore();
+// Activate the first tape just once. Scrolling back never resets its colour.
+const enterDeck = new IntersectionObserver(
+  (entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    enterDeck.disconnect();
+    document.body.dataset.theme = active;
+  },
+  { rootMargin: "0px 0px -25% 0px" },
+);
+enterDeck.observe(collection.querySelector(".hero")!);
 window.addEventListener("hashchange", restore);
 window.addEventListener("popstate", restore);
 document.addEventListener("motionchange", cancel);
@@ -135,6 +149,7 @@ keys.forEach((key, i) => {
     event.preventDefault();
     const id = disciplines[i];
     if (id === active) {
+      show(id);
       if (location.hash !== "#" + active)
         history.pushState({ tape: id }, "", "#" + id);
       return;

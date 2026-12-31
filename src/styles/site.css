@@ -38,21 +38,25 @@
     sans-serif;
   scroll-padding-top: 18px;
 }
-[data-key="software"],
+[data-theme="software"],
 #software {
   --accent: #ffae42;
+  --hue: -105deg;
 }
-[data-key="network"],
+[data-theme="network"],
 #network {
   --accent: #45d9eb;
+  --hue: 54deg;
 }
-[data-key="data"],
+[data-theme="data"],
 #data {
   --accent: #b49aff;
+  --hue: 121deg;
 }
-[data-key="security"],
+[data-theme="security"],
 #security {
   --accent: #ff625c;
+  --hue: 222deg;
 }
 * {
   box-sizing: border-box;
@@ -72,7 +76,7 @@ figure {
   padding: 0;
 }
 ::selection {
-  background: var(--mint);
+  background: var(--accent);
   color: #071310;
 }
 ul,
@@ -192,7 +196,7 @@ header .links svg:last-child {
 .text-link:hover,
 .sections a:hover,
 footer a:hover {
-  color: var(--mint);
+  color: var(--accent);
 }
 .mono,
 .tags,
@@ -232,16 +236,16 @@ strong {
 }
 .eyebrow {
   gap: 13px;
-  color: var(--mint);
+  color: var(--accent);
   font-size: 13px;
   letter-spacing: 0.15em;
 }
 .beacon {
-  background: var(--mint);
+  background: var(--accent);
   border-radius: 100%;
   width: 7px;
   height: 7px;
-  box-shadow: 0 0 12px #79ffd1a1;
+  box-shadow: 0 0 12px var(--accent);
 }
 h1 {
   font-size: clamp(96px, 9.7vw, 148px);
@@ -252,7 +256,7 @@ h1 {
 }
 .cursor {
   display: inline-block;
-  background: var(--mint);
+  background: var(--accent);
   width: 0.36em;
   height: 0.085em;
   margin-left: 0.09em;
@@ -554,17 +558,11 @@ footer {
 body {
   isolation: isolate;
 }
-[data-theme="software"] {
-  --field: #ffae42;
-}
-[data-theme="network"] {
-  --field: #45d9eb;
-}
-[data-theme="data"] {
-  --field: #b49aff;
-}
-[data-theme="security"] {
-  --field: #ff625c;
+body {
+  --bg: color-mix(in srgb, var(--accent) 3%, #07090c);
+  --line: color-mix(in srgb, var(--accent) 12%, #202628);
+  --panel: color-mix(in srgb, var(--accent) 4%, #0e1316);
+  background: var(--bg);
 }
 .terminal {
   position: fixed;
@@ -591,7 +589,7 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: var(--field, var(--mint));
+  background: var(--accent);
   mix-blend-mode: multiply;
   transition: background 0.55s;
 }
@@ -637,12 +635,12 @@ body {
   transition: transform 0.2s;
 }
 .motion[aria-pressed="true"] i {
-  background: #79ffd122;
-  box-shadow: inset 0 0 0 1px #79ffd199;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: inset 0 0 0 1px var(--accent);
 }
 .motion[aria-pressed="true"] i:before {
   transform: translateX(14px);
-  background: var(--mint);
+  background: var(--accent);
 }
 .motion {
   min-height: 44px;
@@ -694,8 +692,8 @@ body[data-motion="off"] .portrait .beam {
   border-radius: 4px;
 }
 .transport button:hover {
-  border-color: var(--field);
-  color: var(--field);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 .transport svg {
   transform: rotate(-90deg);

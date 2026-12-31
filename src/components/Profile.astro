@@ -44,7 +44,7 @@ import Icon from "./Icon.astro";
       formats={["avif"]}
       fallbackFormat="webp"
       quality={82}
-      alt="Jakub Zeman in a mint phosphor hologram"
+      alt="Jakub Zeman in a phosphor hologram"
     />
     <div class="beam" aria-hidden="true"></div>
   </figure>
@@ -58,12 +58,16 @@ import Icon from "./Icon.astro";
     place-items: center;
     width: 100%;
     aspect-ratio: 1.13;
-    background: radial-gradient(ellipse closest-side, #64ffd919, transparent);
+    background: radial-gradient(
+      ellipse closest-side,
+      color-mix(in srgb, var(--accent) 10%, transparent),
+      transparent
+    );
   }
   .portrait :global(picture) {
     display: block;
     width: 87%;
-    filter: hue-rotate(29deg) saturate(0.88) contrast(1.09);
+    filter: hue-rotate(var(--hue, 29deg)) saturate(0.88) contrast(1.09);
     mask-image: linear-gradient(
       to bottom,
       #000 64%,
@@ -88,7 +92,7 @@ import Icon from "./Icon.astro";
     position: absolute;
     width: 18px;
     height: 18px;
-    color: #79ffd182;
+    color: color-mix(in srgb, var(--accent) 50%, transparent);
     border: solid;
     border-width: 1px 0 0 1px;
   }
@@ -113,7 +117,7 @@ import Icon from "./Icon.astro";
     height: 52%;
     width: 7px;
     background: repeating-linear-gradient(
-      #79ffd157 0 1px,
+      color-mix(in srgb, var(--accent) 33%, transparent) 0 1px,
       transparent 1px 12px
     );
     mask-image: linear-gradient(transparent, black 30% 70%, transparent);
@@ -130,11 +134,11 @@ import Icon from "./Icon.astro";
     background: linear-gradient(
       90deg,
       transparent,
-      #9dffde66 22%,
+      var(--accent) 22%,
       #b5fff047 80%,
       transparent
     );
-    box-shadow: 0 0 12px #80fbd240;
+    box-shadow: 0 0 12px var(--accent);
     opacity: 0;
     transition: opacity 0.4s;
   }
