@@ -1,3 +1,4 @@
+import type { Skill } from "./stack";
 export const disciplines = ["software", "network", "data", "security"] as const;
 export type Discipline = (typeof disciplines)[number];
 
@@ -20,8 +21,12 @@ export const tapes = {
       "Bash",
       "Linux",
       "Git",
-      "API integration",
-      "Automated testing",
+      "Java",
+      "C",
+      "Vue.js",
+      "Spring Boot",
+      "REST APIs",
+      "Unit testing",
     ],
   },
   network: {
@@ -30,8 +35,9 @@ export const tapes = {
     intro:
       "I work with Linux, containers and the network paths that connect a home server to the public web.",
     skills: [
-      "Linux administration",
-      "Docker networking",
+      "Linux",
+      "RouterOS",
+      "Docker",
       "DNS",
       "HTTPS",
       "Service isolation",
@@ -44,6 +50,8 @@ export const tapes = {
       "I use data to explore questions about distant planets and medical images, and to understand where a model’s predictions fall short.",
     skills: [
       "Python",
+      "PyTorch",
+      "Pandas",
       "Exploratory analysis",
       "Visualisation",
       "Transfer learning",
@@ -66,7 +74,7 @@ export const tapes = {
   },
 } satisfies Record<
   Discipline,
-  { label: string; role: string; intro: string; skills: string[] }
+  { label: string; role: string; intro: string; skills: Skill[] }
 >;
 
 export function stepTape(id: Discipline, delta: number): Discipline {

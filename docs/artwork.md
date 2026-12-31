@@ -71,3 +71,7 @@ Landscape 3:2 edge-to-edge print artwork ONLY for a vintage 1980s Japanese techn
 ### Póca
 
 Landscape 3:2 edge-to-edge print artwork ONLY for a vintage 1980s Japanese technical manual cover. No text, no lettering or titles, no borders. One iconic dramatic oversized illustration of a chunky vintage dark navy desktop financial calculator, cream and tangerine chunky keys, paper roll printed with a jagged line graph curling into the air, against a powder blue background, fine cream graph paper lines. Rich detailed analogue screenprinted editorial illustration with strong deep ink shadows, precise engraved hatching, subtle offset print grain and a restricted palette. Retro futurist industrial graphic design. Main object in three quarter view fills the frame and starts near the top edge, cropped at bottom, no empty margins, flat colorful poster background. Not a book mockup.
+
+## Stack marks
+
+Technology marks are local copies of [Devicon](https://github.com/devicons/devicon) original SVGs, with the [MIT notice](../public/marks/LICENSE.txt) included. The RouterOS entry uses a custom network router symbol with the product name. All trademarks belong to their owners.

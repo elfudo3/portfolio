@@ -10,6 +10,7 @@ import Icon from "../components/Icon.astro";
 import Project from "../components/Project.astro";
 import Profile from "../components/Profile.astro";
 import Experience from "../components/Experience.astro";
+import Stack from "../components/Stack.astro";
 import Links from "../components/Links.astro";
 import "../styles/site.css";
 import "../styles/projects.css";
@@ -181,6 +182,9 @@ const projects = (await getCollection("projects")).sort(
                 </div>
               </section>
               <section class="skills">
+                <a href="#stack" class="all-skills">
+                  Full stack ↓
+                </a>
                 <h3 class="work-title">Technical skills</h3>
                 <ul>
                   {tape.skills.map((skill) => (
@@ -193,10 +197,7 @@ const projects = (await getCollection("projects")).sort(
         })}
       </section>
       <Experience />
-      <section class="chapter" id="stack">
-        <h2>Technology stack</h2>
-        <p>Linux, Java, Python, C, JavaScript and TypeScript</p>
-      </section>
+      <Stack />
     </main>
     <footer class="wrap">
       <Links />

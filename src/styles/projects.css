@@ -288,3 +288,9 @@ details:not([open]) .proof {
     min-height: 3.2em;
   }
 }
+.all-skills {
+  float: right;
+  color: var(--accent);
+  font-size: 14px;
+  padding-top: 4px;
+}
