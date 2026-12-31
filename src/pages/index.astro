@@ -62,6 +62,16 @@ const projects = (await getCollection("projects")).sort(
       <section class="collection" id="tapes" aria-label="Technical tapes">
         <div class="section-title">
           <h2>Technical tapes</h2>
+          <div class="transport" hidden>
+            <span class="mono">Drag to switch</span>
+            <button aria-label="Previous tape" data-step="-1">
+              <Icon name="up" />
+            </button>
+            <button aria-label="Next tape" data-step="1">
+              <Icon name="down" />
+            </button>
+          </div>
+          <span class="announce" role="status"></span>
         </div>
         <nav class="selectors" aria-label="Choose a tape">
           {disciplines.map((id, i) => (
@@ -82,18 +92,20 @@ const projects = (await getCollection("projects")).sort(
               <div class="hero">
                 <div class="copy">
                   <div class="playing mono">
-                    <span class="levels" aria-hidden="true">
+                    <span aria-hidden="true" class="levels">
                       <i></i>
                       <i></i>
                       <i></i>
                       <i></i>
                       <i></i>
+                    </span>{" "}
+                    Now playing <span class="dash"></span>
+                    <span class="serial">
+                      {["SYS-01", "NET-02", "DAT-03", "SEC-04"][i]}
                     </span>
-                    Now playing <span class="dash"></span> Tape 0{i + 1}
                   </div>
                   <h3>
-                    {first}
-                    <br />
+                    {first} <br />
                     {last}
                     <span>.</span>
                   </h3>
@@ -102,17 +114,14 @@ const projects = (await getCollection("projects")).sort(
                     <a class="explore" href={"#" + id + "-work"}>
                       Explore projects <Icon name="down" size={18} />
                     </a>
-                    <a class="about-link" href="#about">
+                    <a class="text-link about-link" href="#about">
                       About me
                     </a>
                   </div>
                 </div>
                 <div class="art" aria-hidden="true">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                  <span></span>
                   <Picture
+                    draggable="false"
                     src={artwork[id]}
                     formats={["avif"]}
                     fallbackFormat="webp"
@@ -120,8 +129,7 @@ const projects = (await getCollection("projects")).sort(
                     widths={[480, 800, 1200]}
                     sizes="(max-width: 720px) 90vw, (max-width: 1300px) 42vw, 550px"
                     alt=""
-                    loading={i === 0 ? "eager" : "lazy"}
-                    fetchpriority={i === 0 ? "high" : "auto"}
+                    loading="lazy"
                   />
                 </div>
               </div>
@@ -133,8 +141,7 @@ const projects = (await getCollection("projects")).sort(
               >
                 <div class="row">
                   <h3 class="work-title" id={id + "-title"}>
-                    <span class="mark" aria-hidden="true"></span>Selected
-                    projects
+                    Selected projects
                   </h3>
                   <div
                     class="views"
@@ -167,9 +174,7 @@ const projects = (await getCollection("projects")).sort(
                 </div>
               </section>
               <section class="skills">
-                <h2>
-                  <span class="mark" aria-hidden="true"></span>Technical skills
-                </h2>
+                <h3 class="work-title">Technical skills</h3>
                 <ul>
                   {tape.skills.map((skill) => (
                     <li>{skill}</li>

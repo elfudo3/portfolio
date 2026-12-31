@@ -68,3 +68,10 @@ export const tapes = {
   Discipline,
   { label: string; role: string; intro: string; skills: string[] }
 >;
+
+export function stepTape(id: Discipline, delta: number): Discipline {
+  const count = disciplines.length;
+  return disciplines[
+    (disciplines.indexOf(id) + (delta % count) + count) % count
+  ];
+}

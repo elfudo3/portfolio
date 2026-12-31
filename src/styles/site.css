@@ -667,3 +667,129 @@ body[data-motion="off"] .portrait .beam {
     margin-right: 3px;
   }
 }
+.announce {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.transport,
+.levels {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.transport span {
+  color: var(--muted);
+  margin-right: 12px;
+  font-size: 12px;
+}
+.transport button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  width: 46px;
+  border: 1px solid #53605c;
+  border-radius: 4px;
+}
+.transport button:hover {
+  border-color: var(--field);
+  color: var(--field);
+}
+.transport svg {
+  transform: rotate(-90deg);
+}
+.levels {
+  gap: 3px;
+  height: 18px;
+}
+.levels i {
+  width: 3px;
+  height: 35%;
+  background: currentColor;
+}
+.levels i:nth-child(2) {
+  height: 85%;
+}
+.levels i:nth-child(3) {
+  height: 60%;
+}
+.levels i:nth-child(4) {
+  height: 100%;
+}
+.levels i:last-child {
+  height: 50%;
+}
+.art {
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  -webkit-user-select: none;
+}
+[data-active] .art {
+  cursor: grab;
+}
+.art:active {
+  cursor: grabbing;
+}
+.art canvas {
+  position: absolute;
+  width: 116.48%;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 26px 18px #000a);
+}
+.art:has(canvas) picture {
+  visibility: hidden;
+}
+.art:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse,
+    color-mix(in srgb, var(--accent) 12%, transparent),
+    transparent 71%
+  );
+}
+@media (max-width: 760px) {
+  .transport span {
+    display: none;
+  }
+  .transport button {
+    width: 38px;
+    min-height: 38px;
+  }
+  .tape {
+    scroll-margin-top: 216px;
+  }
+  .hero {
+    padding-block: 30px;
+  }
+  .art {
+    order: -1;
+  }
+  .copy h3 br {
+    display: none;
+  }
+  .copy h3 {
+    font-size: clamp(31px, 7vw, 50px);
+  }
+  #security .copy h3 {
+    font-size: clamp(24px, 6.7vw, 48px);
+  }
+}
+@media (max-width: 360px) {
+  .transport {
+    gap: 5px;
+  }
+  .transport button {
+    width: 32px;
+  }
+  .section-title h2 {
+    font-size: 26px;
+  }
+}
+body {
+  overflow-x: clip;
+}
