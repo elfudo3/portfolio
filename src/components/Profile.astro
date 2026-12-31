@@ -1,4 +1,6 @@
 ---
+import { Picture } from "astro:assets";
+import portrait from "../assets/jakub.png";
 import Icon from "./Icon.astro";
 ---
 
@@ -26,5 +28,137 @@ import Icon from "./Icon.astro";
       </a>
     </div>
   </div>
-  <slot />
+  <figure class="portrait">
+    <div class="scope" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+      <i></i>
+    </div>
+    <Picture
+      src={portrait}
+      widths={[420, 660, 1040]}
+      sizes="(max-width:760px) 80vw, (max-width:1300px) 41vw, 540px"
+      loading="eager"
+      fetchpriority="high"
+      formats={["avif"]}
+      fallbackFormat="webp"
+      quality={82}
+      alt="Jakub Zeman in a mint phosphor hologram"
+    />
+    <div class="beam" aria-hidden="true"></div>
+  </figure>
 </section>
+
+<style>
+  .portrait {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 1.13;
+    background: radial-gradient(ellipse closest-side, #64ffd919, transparent);
+  }
+  .portrait :global(picture) {
+    display: block;
+    width: 87%;
+    filter: hue-rotate(29deg) saturate(0.88) contrast(1.09);
+    mask-image: linear-gradient(
+      to bottom,
+      #000 64%,
+      #000a 83%,
+      transparent 100%
+    );
+  }
+  .portrait::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(transparent 0 2px, #05131142 2px 3px);
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse, #000 45%, transparent 80%);
+  }
+  .scope {
+    position: absolute;
+    inset: 5% 1% 4%;
+    z-index: -1;
+  }
+  .scope i {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    color: #79ffd182;
+    border: solid;
+    border-width: 1px 0 0 1px;
+  }
+  .scope i:nth-child(2) {
+    right: 0;
+    transform: rotate(90deg);
+  }
+  .scope i:nth-child(3) {
+    bottom: 0;
+    transform: rotate(-90deg);
+  }
+  .scope i:nth-child(4) {
+    right: 0;
+    bottom: 0;
+    transform: rotate(180deg);
+  }
+  .scope::after,
+  .scope::before {
+    content: "";
+    position: absolute;
+    top: 24%;
+    height: 52%;
+    width: 7px;
+    background: repeating-linear-gradient(
+      #79ffd157 0 1px,
+      transparent 1px 12px
+    );
+    mask-image: linear-gradient(transparent, black 30% 70%, transparent);
+  }
+  .scope::after {
+    right: 0;
+  }
+  .beam {
+    position: absolute;
+    height: 1px;
+    left: 8%;
+    right: 8%;
+    top: 52%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      #9dffde66 22%,
+      #b5fff047 80%,
+      transparent
+    );
+    box-shadow: 0 0 12px #80fbd240;
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  @media (max-width: 760px) {
+    .portrait {
+      max-width: 360px;
+      align-self: center;
+    }
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .portrait:hover .beam {
+      opacity: 1;
+    }
+  }
+</style>
+<script>
+  const portrait = document.querySelector<HTMLElement>(".portrait")!;
+  const beam = portrait.querySelector<HTMLElement>(".beam")!;
+  portrait.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse" || document.body.dataset.motion === "off")
+      return;
+    const box = portrait.getBoundingClientRect();
+    beam.style.top = e.clientY - box.top + "px";
+    portrait.style.backgroundPositionX =
+      ((e.clientX - box.left) / box.width - 0.5) * 36 + "px";
+  });
+</script>
