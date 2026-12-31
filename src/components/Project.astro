@@ -1,6 +1,6 @@
 ---
 import { render, type CollectionEntry } from "astro:content";
-import { Picture, Image } from "astro:assets";
+import { Picture, Image, getImage } from "astro:assets";
 import Icon from "./Icon.astro";
 interface Props {
   project: CollectionEntry<"projects">;
@@ -8,21 +8,39 @@ interface Props {
 const { project } = Astro.props;
 const { title, tags, summary, cover, evidence, source, challenges } =
   project.data;
+const original =
+  evidence &&
+  (await getImage({
+    src: evidence.figure,
+    width: Math.min(1600, evidence.figure.width),
+    format: "webp",
+  }));
 const { Content } = await render(project);
 ---
 
-<article class="project">
+<article class="project" id={"project-" + project.id}>
   <details>
     <summary>
-      <Picture
-        src={cover}
-        formats={["avif"]}
-        fallbackFormat="webp"
-        widths={[400, 800]}
-        sizes="(max-width: 720px) 90vw, 44vw"
-        alt=""
-        class="cover"
-      />
+      <span class="print">
+        <Picture
+          src={cover}
+          formats={["avif"]}
+          fallbackFormat="webp"
+          widths={[400, 800]}
+          sizes="(max-width: 720px) 90vw, 44vw"
+          alt=""
+          class="cover"
+        />
+        {evidence && (
+          <Image
+            class="proof"
+            src={evidence.figure}
+            alt=""
+            width={1000}
+            format="webp"
+          />
+        )}
+      </span>
       <span class="description">
         {challenges && (
           <span class="count mono">
@@ -56,13 +74,14 @@ const { Content } = await render(project);
           ))}
         </ol>
       )}
-      {evidence && (
-        <Image
-          src={evidence.figure}
-          alt={evidence.alt}
-          width={1000}
-          format="webp"
-        />
+      {original && evidence && (
+        <a
+          class="source"
+          aria-label={"Open figure. " + evidence.alt}
+          href={original.src}
+        >
+          Open figure <Icon name="external" size={17} />
+        </a>
       )}
       {source && (
         <a class="source" href={source}>
@@ -72,3 +91,51 @@ const { Content } = await render(project);
     </div>
   </details>
 </article>
+<script>
+  // A coarse pixel wipe reveals the actual project evidence on expansion.
+  document.querySelectorAll<HTMLImageElement>(".proof").forEach((proof) => {
+    const details = proof.closest("details")!;
+    const print = proof.parentElement!;
+    let frame = 0;
+    const pixels = document.createElement("canvas");
+    pixels.width = 28;
+    pixels.height = 14;
+    const ctx = pixels.getContext("2d");
+    details.addEventListener("toggle", () => {
+      cancelAnimationFrame(frame);
+      pixels.remove();
+      if (
+        !ctx ||
+        !details.open ||
+        document.body.dataset.motion !== "on" ||
+        !print.clientWidth
+      )
+        return;
+      const start = performance.now();
+      print.append(pixels);
+      const colors = [
+        "#121816",
+        "#34413d",
+        getComputedStyle(print).getPropertyValue("--accent"),
+      ];
+      const tiles = Array.from({ length: pixels.width * pixels.height }, () =>
+        Math.random(),
+      );
+      function reveal(now: number) {
+        const progress = (now - start) / 340;
+        if (progress >= 1 || document.body.dataset.motion !== "on") {
+          pixels.remove();
+          return;
+        }
+        ctx!.clearRect(0, 0, pixels.width, pixels.height);
+        tiles.forEach((value, i) => {
+          if (value < progress) return;
+          ctx!.fillStyle = colors[i % 3];
+          ctx!.fillRect(i % pixels.width, Math.floor(i / pixels.width), 1, 1);
+        });
+        frame = requestAnimationFrame(reveal);
+      }
+      reveal(start);
+    });
+  });
+</script>

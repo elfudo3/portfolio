@@ -170,7 +170,7 @@ summary::-webkit-details-marker {
     align-items: center;
     gap: 2%;
   }
-  body:not([data-layout="list"]) .project:only-child picture {
+  body:not([data-layout="list"]) .project:only-child .print {
     width: 38%;
     flex: none;
   }
@@ -213,7 +213,7 @@ summary::-webkit-details-marker {
     grid-template-columns: 1fr;
     gap: 22px;
   }
-  [data-layout="list"] .project picture {
+  [data-layout="list"] .project .print {
     display: none;
   }
   .project-title {
@@ -227,5 +227,64 @@ summary::-webkit-details-marker {
 @media (max-width: 380px) {
   .views button {
     width: 28px;
+  }
+}
+.print {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px 8px 0 0;
+}
+.proof {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: contain;
+  background: #0a0c10;
+}
+details:not([open]) .proof {
+  visibility: hidden;
+}
+.print canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+[data-layout="list"] .print {
+  width: 190px;
+  flex-shrink: 0;
+  margin-left: 20px;
+  border-radius: 5px;
+}
+[data-layout="list"] .print .cover {
+  margin: 0;
+}
+.source {
+  width: fit-content;
+}
+@media (min-width: 721px) {
+  body:not([data-layout="list"]) #software .projects {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  #software .project {
+    grid-column: span 2;
+  }
+  #software .project:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+  [data-layout="list"] #software .project {
+    grid-column: 1;
+  }
+  body:not([data-layout="list"])
+    #software
+    .project:nth-child(-n + 2)
+    .project-title {
+    font-size: clamp(25px, 2.4vw, 36px);
+  }
+  body:not([data-layout="list"]) .project:not(:only-child) .synopsis {
+    min-height: 3.2em;
   }
 }

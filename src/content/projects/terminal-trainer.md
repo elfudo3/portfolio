@@ -1,7 +1,7 @@
 ---
 title: Terminal Trainer
 discipline: software
-order: 1
+order: 3
 summary: A simulated Linux shell for practising commands and Git on the web and mobile.
 tags: [TypeScript, Linux, Git]
 cover: ../../assets/covers/terminal.png

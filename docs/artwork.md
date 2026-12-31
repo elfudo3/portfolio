@@ -1,6 +1,6 @@
 # Artwork and sources
 
-The four transparent cassette masters in `src/assets/cassettes` and eight editorial covers in `src/assets/covers` were made using built-in OpenAI image generation. The covers are illustrations. No third-party model is embedded. The 1536 × 1024 cassette sources can be replaced with 2400 × 1600 transparent Blender renders using identical names. Review redistribution rights and add credit before replacing any artwork.
+The four transparent cassette masters in `src/assets/cassettes` and ten editorial covers in `src/assets/covers` were made using built-in OpenAI image generation. The covers are illustrations. No third-party model is embedded. The 1536 × 1024 cassette sources can be replaced with 2400 × 1600 transparent Blender renders using identical names. Review redistribution rights and add credit before replacing any artwork.
 
 The evidence in `src/assets/projects` comes from Jakub Zeman’s [Terminal Trainer screenshot](https://github.com/elfudo3/terminal_trainer/blob/main/apps/web/docs/screenshot.png) and [exoplanet figure](https://github.com/elfudo3/exoplanet-habitability/blob/main/figures/radius_vs_equilibrium_temp_habitable_scatterplot.png). Retain author ownership. Icons are inline vectors, with brand marks identifying the linked services. Inter, Space Grotesk and IBM Plex Mono are self-hosted under the SIL OFL.
 
@@ -63,3 +63,11 @@ Edit the reference photograph into an exquisite isolated retro holographic portr
 ## Motion
 
 The local shaders adapt the [React Bits](https://reactbits.dev/) Faulty Terminal glyphs and noise field and the Liquid Drag lens for the portfolio. The [MIT + Commons Clause terms](../public/react-bits-license.txt) accompany the website. Do not redistribute these effects as a component kit.
+
+### Wabbit
+
+Landscape 3:2 edge-to-edge print artwork ONLY for a vintage 1980s Japanese technical manual cover. No text, no lettering or titles, no borders. One iconic dramatic oversized illustration of two cream origami rabbits with charcoal shading facing each other, a large geometric sun and parallel curving lines behind, against a warm tangerine orange and ochre background. Rich detailed analogue screenprinted editorial illustration with strong deep ink shadows, precise engraved hatching, subtle offset print grain and a restricted palette. Retro futurist industrial graphic design. Main object in three quarter view fills the frame and starts near the top edge, cropped at bottom, no empty margins, flat colorful poster background. Not a book mockup.
+
+### Póca
+
+Landscape 3:2 edge-to-edge print artwork ONLY for a vintage 1980s Japanese technical manual cover. No text, no lettering or titles, no borders. One iconic dramatic oversized illustration of a chunky vintage dark navy desktop financial calculator, cream and tangerine chunky keys, paper roll printed with a jagged line graph curling into the air, against a powder blue background, fine cream graph paper lines. Rich detailed analogue screenprinted editorial illustration with strong deep ink shadows, precise engraved hatching, subtle offset print grain and a restricted palette. Retro futurist industrial graphic design. Main object in three quarter view fills the frame and starts near the top edge, cropped at bottom, no empty margins, flat colorful poster background. Not a book mockup.

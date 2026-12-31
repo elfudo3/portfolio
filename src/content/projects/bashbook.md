@@ -1,7 +1,7 @@
 ---
 title: BashBook
 discipline: software
-order: 2
+order: 5
 summary: A multi-user messaging system built with Bash, named pipes and file locks.
 tags: [Bash, Linux, IPC]
 cover: ../../assets/covers/bash.png
