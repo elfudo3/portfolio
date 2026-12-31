@@ -1,0 +1,8 @@
+**
+!dist/
+!dist/**
+!infra/
+!infra/Caddyfile
+!infra/main.go
+!infra/go.mod
+!infra/go.sum
