@@ -224,3 +224,23 @@ test("the profile presents a single work action", async ({ page }) => {
   await profile.getByRole("link", { name: "Explore my work" }).click();
   await expect(page.locator("#tapes")).toBeFocused();
 });
+
+test("dragging from the introduction previews the next tape and can reverse", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/#software");
+  const area = page.locator("#software .hero");
+  const r = (await area.boundingBox())!;
+  const x = r.x + r.width * 0.45,
+    y = r.y + r.height * 0.46;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - r.width * 0.33, y, { steps: 10 });
+  await expect(page.locator("#network .copy")).toBeVisible();
+  await expect(page).toHaveURL(/#software$/);
+  await page.mouse.move(x + r.width * 0.31, y, { steps: 10 });
+  await page.mouse.up();
+  await expect(page).toHaveURL(/#security$/);
+  await expect(page.locator("#security .work")).toBeVisible();
+});

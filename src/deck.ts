@@ -19,20 +19,13 @@ const artwork = (id: Discipline) =>
 const image = (id: Discipline) => artwork(id).querySelector("img")!;
 const motion = () => document.body.dataset.motion === "on";
 let active = selectedTape(location.hash);
-let glass: ReturnType<typeof lens>;
+let startPreview: ReturnType<typeof lens> | undefined;
+let preview: ReturnType<ReturnType<typeof lens>> | undefined;
+let pending: Discipline | undefined;
 let frame = 0;
 let dragging:
-  | {
-      pointer: number;
-      start: number;
-      progress: number;
-      direction: number;
-      y: number;
-      time: number;
-    }
+  | { pointer: number; x: number; y: number; time: number; width: number }
   | undefined;
-let serialAnimation = 0;
-
 function show(id: Discipline, theme: Discipline | "profile" = id) {
   active = id;
   for (const name of disciplines) panel(name).hidden = name !== id;
@@ -43,76 +36,51 @@ function show(id: Discipline, theme: Discipline | "profile" = id) {
   document.body.dataset.active = id;
   document.body.dataset.theme = theme;
 }
-function cancel() {
-  dragging = undefined;
+function clear() {
   cancelAnimationFrame(frame);
-  glass?.canvas.remove();
+  preview?.clear();
+  preview = undefined;
+  dragging = undefined;
 }
-function resolveSerial(id: Discipline) {
-  const serial = panel(id).querySelector<HTMLElement>(".serial")!;
-  const original = serial.dataset.original ?? serial.textContent!;
-  serial.dataset.original = original;
-  clearInterval(serialAnimation);
-  document
-    .querySelectorAll<HTMLElement>(".serial[data-original]")
-    .forEach((el) => (el.textContent = el.dataset.original!));
-  if (!motion()) return;
-  let n = 0;
-  serialAnimation = window.setInterval(() => {
-    serial.textContent =
-      original.slice(0, n) +
-      original.slice(n).replace(/[A-Z0-9]/g, () =>
-        Math.floor(Math.random() * 16)
-          .toString(16)
-          .toUpperCase(),
-      );
-    if (n++ === original.length || !motion()) {
-      serial.textContent = original;
-      clearInterval(serialAnimation);
-    }
-  }, 42);
-}
-function prepare(
-  host: HTMLElement,
-  to: Discipline,
-  dir: number,
-  from = active,
-) {
-  const a = image(from),
-    b = image(to);
-  if (!motion() || !glass) return false;
-  return glass.prepare(host, dir > 0 ? a : b, dir > 0 ? b : a);
-}
-function draw(progress: number, dir: number, y: number) {
-  glass?.render(dir > 0 ? progress : 1 - progress, dir * 1.6, y);
-}
-function switchTo(id: Discipline, dir: number, start = 0, y = 0.5) {
-  const previous = active;
-  cancel();
+function commit(id: Discipline) {
   show(id);
-  const animate = prepare(artwork(id), id, dir, previous);
-  if (previous !== id) {
-    history.pushState({ tape: id }, "", "#" + id);
-    status.textContent = tapes[id].role + " selected";
-    resolveSerial(id);
-  }
-  if (animate) settleGlass(start, dir, y);
+  if (location.hash !== "#" + id) history.pushState({ tape: id }, "", "#" + id);
+  status.textContent = tapes[id].role + " selected";
+  document.dispatchEvent(new Event("tapechange"));
 }
-function settleGlass(start: number, dir: number, y: number) {
-  const begin = performance.now();
-  function settle(now: number) {
-    const elapsed = Math.min(
-      1,
-      (now - begin) / Math.max(145, 435 * (1 - start)),
-    );
-    draw(start + (1 - start) * (1 - (1 - elapsed) ** 3), dir, y);
-    if (elapsed < 1) frame = requestAnimationFrame(settle);
-    else glass?.canvas.remove();
+function interrupt() {
+  clear();
+  if (pending) commit(pending);
+  pending = undefined;
+}
+function settle(target: Discipline | undefined, progress = 0, y = 0.5) {
+  dragging = undefined;
+  pending = target;
+  if (!preview) {
+    interrupt();
+    return;
   }
-  settle(begin);
+  const start = performance.now();
+  const end = target ? 1 : 0;
+  const duration = target ? Math.max(180, 580 * (1 - progress)) : 230;
+  function tick(now: number) {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = progress === 0 ? t * t * (3 - 2 * t) : 1 - (1 - t) ** 3;
+    preview?.draw(progress + (end - progress) * eased, y);
+    if (t < 1) frame = requestAnimationFrame(tick);
+    else interrupt();
+  }
+  tick(start);
+}
+function choose(id: Discipline, dir: number) {
+  interrupt();
+  if (id !== active && motion())
+    preview = startPreview?.(panel(active), panel(id), dir);
+  settle(id);
 }
 function restore() {
-  cancel();
+  pending = undefined;
+  clear();
   const id = selectedTape(location.hash);
   show(
     id,
@@ -126,26 +94,41 @@ const enterDeck = new IntersectionObserver(
     if (!entries.some((entry) => entry.isIntersecting)) return;
     enterDeck.disconnect();
     document.body.dataset.theme = active;
+    const hero = panel(active).querySelector<HTMLElement>(".hero")!;
+    hero.classList.add("hinted");
+    hero.addEventListener(
+      "animationend",
+      () => hero.classList.remove("hinted"),
+      { once: true },
+    );
   },
-  { rootMargin: "0px 0px -25% 0px" },
+  { threshold: 0.45 },
 );
-enterDeck.observe(collection.querySelector(".hero")!);
+collection.querySelectorAll(".hero").forEach((hero) => enterDeck.observe(hero));
 window.addEventListener("hashchange", restore);
 window.addEventListener("popstate", restore);
-document.addEventListener("motionchange", cancel);
+document.addEventListener("motionchange", interrupt);
+window.addEventListener("resize", interrupt);
+window.addEventListener(
+  "scroll",
+  () => {
+    if (preview) interrupt();
+  },
+  { passive: true },
+);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    pending = undefined;
+    clear();
+  }
+});
 keys.forEach((key, i) => {
   key.addEventListener("click", (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();
     const id = disciplines[i];
-    if (id === active) {
-      show(id);
-      if (location.hash !== "#" + active)
-        history.pushState({ tape: id }, "", "#" + id);
-      return;
-    }
-    switchTo(id, Math.sign(i - disciplines.indexOf(active)));
+    choose(id, Math.sign(i - disciplines.indexOf(pending ?? active)));
   });
   key.addEventListener("keydown", (event) => {
     if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
@@ -153,7 +136,7 @@ keys.forEach((key, i) => {
     const dir = event.key === "ArrowLeft" ? -1 : 1;
     const id = stepTape(disciplines[i], dir);
     keys[disciplines.indexOf(id)].focus();
-    if (id !== active) switchTo(id, dir);
+    choose(id, dir);
   });
 });
 
@@ -167,7 +150,7 @@ const nearDeck = new IntersectionObserver(
       document.removeEventListener("motionchange", enhance);
       for (const id of disciplines) image(id).loading = "eager";
       try {
-        glass = (await import("./effects/liquid")).lens();
+        startPreview = (await import("./effects/liquid")).lens();
       } catch {
         /* The DOM swipe remains available. */
       }
@@ -180,63 +163,75 @@ const nearDeck = new IntersectionObserver(
 collection.querySelectorAll(".hero").forEach((hero) => nearDeck.observe(hero));
 
 for (const id of disciplines) {
-  const host = artwork(id);
+  const host = panel(id).querySelector<HTMLElement>(".hero")!;
   host.addEventListener("pointerdown", (e) => {
-    if (!e.isPrimary || e.button !== 0) return;
-    cancel();
+    if (
+      !e.isPrimary ||
+      e.button !== 0 ||
+      (e.target as Element).closest("a,button")
+    )
+      return;
+    interrupt();
+    if (active !== id) return;
     host.setPointerCapture(e.pointerId);
-    const rect = host.getBoundingClientRect();
     dragging = {
       pointer: e.pointerId,
-      start: e.clientX,
-      progress: 0,
-      direction: 0,
-      y: (e.clientY - rect.top) / rect.height,
+      x: e.clientX,
+      y: e.clientY,
       time: e.timeStamp,
+      width: host.clientWidth,
     };
   });
+  let direction = 0;
   host.addEventListener("pointermove", (e) => {
-    if (!dragging || e.pointerId !== dragging.pointer) return;
-    const delta = dragging.start - e.clientX;
-    const direction = Math.sign(delta);
-    if (!direction || Math.abs(delta) < 4) {
-      dragging.progress = 0;
-      glass?.canvas.remove();
+    if (dragging?.pointer !== e.pointerId) return;
+    const dx = dragging.x - e.clientX;
+    if (
+      !preview &&
+      Math.abs(e.clientY - dragging.y) > Math.max(12, Math.abs(dx))
+    ) {
+      clear();
       return;
     }
-    if (direction !== dragging.direction || !glass?.canvas.isConnected) {
-      prepare(host, stepTape(id, direction), direction);
-      dragging.direction = direction;
+    if (Math.abs(dx) < 6) {
+      preview?.clear();
+      preview = undefined;
+      return;
     }
-    dragging.progress = Math.min(
-      0.99,
-      (Math.abs(delta) / host.clientWidth) * 1.6,
+    if (!motion() || !startPreview) return;
+    if (!preview || Math.sign(dx) !== direction) {
+      preview?.clear();
+      direction = Math.sign(dx);
+      preview = startPreview(
+        panel(id),
+        panel(stepTape(id, direction)),
+        direction,
+      );
+    }
+    preview.draw(
+      Math.min(0.96, (Math.abs(dx) / dragging.width) * 1.65),
+      e.clientY / innerHeight,
     );
-    if (glass?.canvas.isConnected)
-      draw(dragging.progress, direction, dragging.y);
   });
   host.addEventListener("pointerup", (e) => {
-    if (!dragging || e.pointerId !== dragging.pointer) return;
-    const { start, direction, progress, y, time } = dragging;
-    const dx = start - e.clientX;
+    if (dragging?.pointer !== e.pointerId) return;
+    const dx = dragging.x - e.clientX;
+    const fraction = Math.abs(dx) / dragging.width;
     const finish =
-      progress > 0.27 || (Math.abs(dx) > 28 && e.timeStamp - time < 320);
-    if (finish)
-      switchTo(
-        stepTape(id, direction || Math.sign(dx)),
-        direction || Math.sign(dx),
-        progress,
-        y,
-      );
-    else if (progress && glass?.canvas.isConnected) {
-      dragging = undefined;
-      settleGlass(1 - progress, -direction, y);
-    } else cancel();
+      fraction >= 0.25 ||
+      (Math.abs(dx) > Math.max(34, dragging.width * 0.06) &&
+        e.timeStamp - dragging.time < 320);
+    settle(
+      finish ? stepTape(id, Math.sign(dx)) : undefined,
+      Math.min(0.96, fraction * 1.65),
+      e.clientY / innerHeight,
+    );
   });
-  host.addEventListener("lostpointercapture", (e) => {
-    if (dragging?.pointer === e.pointerId) cancel();
-  });
-  host.addEventListener("pointercancel", cancel);
+  for (const event of ["pointercancel", "lostpointercapture"] as const) {
+    host.addEventListener(event, (e) => {
+      if (dragging?.pointer === e.pointerId) clear();
+    });
+  }
 }
 // Keep the tape permalink intact for scrolling within the current edition.
 document

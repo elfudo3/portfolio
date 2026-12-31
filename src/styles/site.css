@@ -411,7 +411,7 @@ h2 {
 }
 .art picture {
   width: 91%;
-  transform: rotate(-8deg);
+  transform: translateX(var(--bend, 0%)) rotate(var(--tilt, -8deg));
   filter: drop-shadow(0 26px 18px #000a);
 }
 .work,
@@ -691,25 +691,104 @@ body[data-motion="off"] .portrait .beam {
 .levels i:last-child {
   height: 50%;
 }
-.art {
+.collection {
+  position: relative;
+}
+[data-active] .hero {
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
-}
-[data-active] .art {
   cursor: grab;
 }
-.art:active {
+[data-active] .hero:active {
   cursor: grabbing;
 }
-.art canvas {
+.incoming {
   position: absolute;
-  width: 116.48%;
-  transform: rotate(-8deg);
-  filter: drop-shadow(0 26px 18px #000a);
+  left: 0;
+  right: 0;
+  pointer-events: none;
 }
-.art:has(canvas) picture {
-  visibility: hidden;
+.incoming > :not(.hero) {
+  display: none;
+}
+.liquid {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  pointer-events: none;
+}
+.terminal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: var(--next);
+  mix-blend-mode: color;
+  clip-path: var(--sweep, inset(100%));
+}
+.drag-hint {
+  display: none;
+}
+[data-active] .drag-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  position: absolute;
+  bottom: 14px;
+  left: 0;
+  right: 0;
+  font: 500 13px var(--mono);
+  color: var(--muted);
+}
+.hero {
+  position: relative;
+  padding-bottom: 64px;
+}
+.drag-hint::before,
+.drag-hint::after {
+  content: "";
+  height: 1px;
+  width: 42px;
+  background: linear-gradient(to right, transparent, var(--accent));
+}
+.drag-hint::after {
+  transform: scaleX(-1);
+}
+.drag-hint .touch {
+  display: none;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  .drag-hint .touch {
+    display: inline;
+  }
+  .drag-hint .mouse {
+    display: none;
+  }
+  .drag-hint::before,
+  .drag-hint::after {
+    width: 24px;
+  }
+}
+@keyframes hint {
+  from {
+    translate: 0;
+  }
+  40% {
+    translate: -12px;
+  }
+  70% {
+    translate: 6px;
+  }
+  to {
+    translate: 0;
+  }
+}
+[data-motion="on"] .hinted .drag-hint {
+  animation: hint 0.95s ease-in-out;
 }
 .art:before {
   content: "";
@@ -727,7 +806,7 @@ body[data-motion="off"] .portrait .beam {
     scroll-margin-top: 136px;
   }
   .hero {
-    padding-block: 30px;
+    padding-block: 30px 64px;
   }
   .art {
     order: -1;
@@ -807,4 +886,29 @@ body {
   .motion:before {
     display: none;
   }
+}
+
+@keyframes edge-hint {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  45% {
+    opacity: 0.85;
+    transform: translateX(-20px);
+  }
+}
+[data-motion="on"] .hinted:after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 15%;
+  width: 40px;
+  height: 70%;
+  border-radius: 50%;
+  border-left: 3px solid var(--accent);
+  filter: drop-shadow(0 0 9px var(--accent));
+  mask-image: linear-gradient(transparent, black, transparent);
+  animation: edge-hint 0.95s both;
 }
