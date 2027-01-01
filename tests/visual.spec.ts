@@ -29,3 +29,18 @@ for (const width of [390, 1440])
       });
     });
   }
+for (const width of [390, 1440]) {
+  test("workstation at " + width, async ({ page }) => {
+    test.skip(
+      process.platform !== "darwin",
+      "Baselines recorded on macOS Chromium",
+    );
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.goto("/");
+    await expect(page.locator("#studio")).toHaveAttribute("data-ready", "true");
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page).toHaveScreenshot("desk-" + width + ".png", {
+      maxDiffPixelRatio: 0.012,
+    });
+  });
+}
