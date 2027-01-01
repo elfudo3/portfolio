@@ -102,7 +102,7 @@ const projects = (await getCollection("projects")).sort(
               </a>
             ))}
           </nav>
-          {disciplines.map((id, i) => {
+          {disciplines.map((id) => {
             const tape = tapes[id];
             const entries = projects.filter((p) => p.data.discipline === id);
 
@@ -119,9 +119,7 @@ const projects = (await getCollection("projects")).sort(
                         <i></i>
                       </span>{" "}
                       Now playing <span class="dash"></span>
-                      <span class="serial">
-                        {["SYS-01", "NET-02", "DAT-03", "SEC-04"][i]}
-                      </span>
+                      <span class="serial">{tape.serial}</span>
                     </div>
                     <h3 class="role-name">{tape.role}</h3>
                     <p>{tape.intro}</p>

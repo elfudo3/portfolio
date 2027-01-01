@@ -13,6 +13,7 @@ export function selectedTape(fragment: string): Discipline {
 export const tapes = {
   software: {
     label: "Software",
+    serial: "SYS-01",
     role: "Software Engineer",
     intro:
       "I build developer tools, Linux simulations and web apps. I like getting close to the systems that make them work.",
@@ -31,6 +32,7 @@ export const tapes = {
   },
   network: {
     label: "Networks",
+    serial: "NET-02",
     role: "Network Engineer",
     intro:
       "I work with Linux, containers and the network paths that connect a home server to the public web.",
@@ -45,6 +47,7 @@ export const tapes = {
   },
   data: {
     label: "Data",
+    serial: "DAT-03",
     role: "Data Scientist",
     intro:
       "I use data to explore questions about distant planets and medical images, and to understand where a model’s predictions fall short.",
@@ -60,6 +63,7 @@ export const tapes = {
   },
   security: {
     label: "Security",
+    serial: "SEC-04",
     role: "Cybersecurity Practitioner",
     intro:
       "I practise web application penetration testing and work extensively with Linux. I’ve written three CTF challenges in digital forensics and cryptography.",
@@ -76,7 +80,13 @@ export const tapes = {
   },
 } satisfies Record<
   Discipline,
-  { label: string; role: string; intro: string; skills: Skill[] }
+  {
+    label: string;
+    serial: string;
+    role: string;
+    intro: string;
+    skills: Skill[];
+  }
 >;
 
 export function stepTape(id: Discipline, delta: number): Discipline {

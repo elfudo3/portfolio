@@ -85,6 +85,40 @@ export function paint(
   map.anisotropy = 4;
   return map;
 }
+// Bake small variations into the canvas once. Keep wear stable across reloads.
+export function weather(c: CanvasRenderingContext2D, seed = 1) {
+  const { width, height } = c.canvas;
+  const pixels = c.getImageData(0, 0, width, height);
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const edge = Math.min(x, y, width - x - 1, height - y - 1);
+      const patina =
+        5 * Math.sin(x / 54 + Math.sin(y / 31)) + 3 * Math.cos(y / 17);
+      const grain = 36 * (random() - 0.5) + patina - Math.max(0, 12 - edge) * 2;
+      const i = 4 * (y * width + x);
+      for (let channel = 0; channel < 3; channel++)
+        pixels.data[i + channel] += grain;
+    }
+  }
+  c.putImageData(pixels, 0, 0);
+  c.save();
+  for (let i = 0; i < width / 2; i++) {
+    const y = random() ** 3 * height * 0.45;
+    c.fillStyle = i % 3 ? "#fff0c644" : "#462f1c33";
+    c.fillRect(
+      random() * width,
+      i % 2 ? height - y : y,
+      1 + random() ** 4 * 19,
+      1 + random() * 2,
+    );
+  }
+  c.restore();
+}
+
 export function print(
   g: T.Object3D,
   map: T.Texture,
