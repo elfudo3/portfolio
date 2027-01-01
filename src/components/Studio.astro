@@ -50,16 +50,20 @@ import "../styles/studio.css";
   </button>
   <div class="console">
     <div class="prompt">
-      <span aria-hidden="true">❯</span>
-      <input
-        aria-label="Search projects or enter a command"
-        type="search"
-        maxlength="96"
-        spellcheck="false"
-        autocomplete="off"
-        placeholder="Type help or search"
-        enterkeyhint="search"
-      />
+      <span aria-hidden="true">elfudo:~$</span>
+      <div class="command-line">
+        <input
+          aria-label="Search projects or enter a command"
+          type="search"
+          maxlength="96"
+          spellcheck="false"
+          autocomplete="off"
+          autocapitalize="off"
+          autocorrect="off"
+          enterkeyhint="search"
+        />
+        <span class="cursor" aria-hidden="true"></span>
+      </div>
     </div>
     <div id="feedback" hidden>
       <div role="status"></div>

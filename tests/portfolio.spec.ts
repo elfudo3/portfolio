@@ -589,3 +589,21 @@ test("mobile CRT accepts direct typing and returns to a touch-size tape rack", a
     "",
   );
 });
+test("CRT shows a bare prompt and preserves mid-line edits", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const screen = page.getByRole("button", { name: "Focus terminal" });
+  await screen.hover();
+  await expect(screen).toHaveCSS("outline-style", "none", { timeout: 1200 });
+  await screen.click();
+  const field = page.getByRole("searchbox");
+  await expect(field).toHaveCSS("border-bottom-width", "0px");
+  await expect(field).not.toHaveAttribute("placeholder", /.+/);
+  await field.fill("linx");
+  await field.press("ArrowLeft");
+  await field.press("u");
+  await expect(field).toHaveValue("linux");
+  await field.press("Enter");
+  await expect(page.getByRole("button", { name: /BashBook/ })).toBeVisible();
+});

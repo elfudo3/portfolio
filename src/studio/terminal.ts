@@ -5,6 +5,30 @@ export function terminal(
   navigate: (id: string) => void,
 ) {
   const input = studio.querySelector("input")!;
+  // Native selection and scrolling handle editing. The block follows the
+  // rendered text at the end of the line, including pasted Unicode.
+  const cursor = studio.querySelector<HTMLElement>(".cursor")!;
+  function syncCursor() {
+    cursor.textContent = input.value;
+    input.classList.toggle(
+      "editing",
+      input.selectionStart !== input.value.length ||
+        input.selectionEnd !== input.value.length,
+    );
+  }
+  for (const event of [
+    "focus",
+    "input",
+    "select",
+    "selectionchange",
+    "keyup",
+    "pointerup",
+    "compositionend",
+  ])
+    input.addEventListener(event, syncCursor);
+  input.addEventListener("compositionstart", () =>
+    input.classList.add("editing"),
+  );
   const feedback = studio.querySelector<HTMLElement>("#feedback")!;
   const status = feedback.querySelector("div")!;
   const results = feedback.querySelector(".matches")!;
@@ -27,6 +51,7 @@ export function terminal(
     results.replaceChildren();
     status.textContent = "";
     input.value = "";
+    syncCursor();
     changed("idle");
   }
   function run() {
@@ -36,6 +61,7 @@ export function terminal(
     pos = history.length;
     const { message, links, go } = query(value, work);
     input.value = "";
+    syncCursor();
     status.textContent = message;
     feedback.hidden = !message || !!go;
     results.replaceChildren(
@@ -86,6 +112,7 @@ export function terminal(
       if (next !== input.value) {
         e.preventDefault();
         input.value = next;
+        syncCursor();
         changed("typing");
       }
     }
@@ -97,6 +124,7 @@ export function terminal(
       );
       feedback.hidden = true;
       input.value = history[pos] ?? "";
+      syncCursor();
       changed("typing");
     }
   };
