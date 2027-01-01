@@ -490,3 +490,19 @@ test("the server policy permits model textures and Memoji playback", async ({
   await clip;
   expect(violations).toEqual([]);
 });
+test("only the cassette deck switches disciplines in the workstation", async ({
+  page,
+}) => {
+  await page.goto("/#software");
+  await expect(
+    page.getByRole("navigation", { name: "Choose a tape" }),
+  ).toBeHidden({ timeout: 1500 });
+  await expect(page.getByText("Technical tapes", { exact: true })).toBeHidden();
+  await expect(page.locator(".drag-hint:visible")).toHaveCount(0);
+  const r = (await page.locator("#software .hero").boundingBox())!;
+  await page.mouse.move(r.x + r.width * 0.8, r.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(r.x + r.width * 0.2, r.y + 80, { steps: 5 });
+  await page.mouse.up();
+  await expect(page).toHaveURL(/#software$/);
+});

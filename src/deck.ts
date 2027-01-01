@@ -110,155 +110,161 @@ if (["#" + active, "#" + active + "-work"].includes(initialHash)) {
   if (document.readyState === "complete") align();
   else window.addEventListener("load", align, { once: true });
 }
-// Visibility only triggers the drag hint. Selection owns the page colour.
-const enterDeck = new IntersectionObserver(
-  (entries) => {
-    if (
-      !entries.some(
-        (entry) =>
-          entry.intersectionRatio >= 0.45 &&
-          entry.target.parentElement === panel(active),
-      )
-    )
-      return;
-    enterDeck.disconnect();
-    const hero = panel(active).querySelector<HTMLElement>(".hero")!;
-    hero.classList.add("hinted");
-    hero.addEventListener(
-      "animationend",
-      () => hero.classList.remove("hinted"),
-      { once: true },
-    );
-  },
-  { threshold: 0.45 },
-);
-collection.querySelectorAll(".hero").forEach((hero) => enterDeck.observe(hero));
 window.addEventListener("hashchange", restore);
 window.addEventListener("popstate", restore);
-document.addEventListener("motionchange", interrupt);
-window.addEventListener("resize", interrupt);
-window.addEventListener(
-  "scroll",
-  () => {
-    if (preview) interrupt();
-  },
-  { passive: true },
-);
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
-    pending = undefined;
-    clear();
-  }
-});
-keys.forEach((key, i) => {
-  key.addEventListener("click", (event) => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
-      return;
-    event.preventDefault();
-    const id = disciplines[i];
-    choose(id, Math.sign(i - disciplines.indexOf(pending ?? active)));
-  });
-  key.addEventListener("keydown", (event) => {
-    if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-    event.preventDefault();
-    const dir = event.key === "ArrowLeft" ? -1 : 1;
-    const id = stepTape(disciplines[i], dir);
-    keys[disciplines.indexOf(id)].focus();
-    choose(id, dir);
-  });
-});
-
-// Preload adjacent editions only as the deck approaches the viewport.
-const nearDeck = new IntersectionObserver(
-  (entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    nearDeck.disconnect();
-    async function enhance() {
-      if (!motion()) return;
-      document.removeEventListener("motionchange", enhance);
-      for (const id of disciplines) image(id).loading = "eager";
-      try {
-        startPreview = (await import("./effects/liquid")).lens();
-      } catch {
-        /* The DOM swipe remains available. */
-      }
-    }
-    document.addEventListener("motionchange", enhance);
-    void enhance();
-  },
-  { rootMargin: "40px" },
-);
-collection.querySelectorAll(".hero").forEach((hero) => nearDeck.observe(hero));
-
-for (const id of disciplines) {
-  const host = panel(id).querySelector<HTMLElement>(".hero")!;
-  host.addEventListener("pointerdown", (e) => {
-    if (
-      !e.isPrimary ||
-      e.button !== 0 ||
-      (e.target as Element).closest("a,button")
-    )
-      return;
-    interrupt();
-    if (active !== id) return;
-    host.setPointerCapture(e.pointerId);
-    dragging = {
-      pointer: e.pointerId,
-      x: e.clientX,
-      y: e.clientY,
-      time: e.timeStamp,
-      width: host.clientWidth,
-    };
-  });
-  let direction = 0;
-  host.addEventListener("pointermove", (e) => {
-    if (dragging?.pointer !== e.pointerId) return;
-    const dx = dragging.x - e.clientX;
-    if (
-      !preview &&
-      Math.abs(e.clientY - dragging.y) > Math.max(12, Math.abs(dx))
-    ) {
-      clear();
-      return;
-    }
-    if (Math.abs(dx) < 6) {
-      preview?.clear();
-      preview = undefined;
-      return;
-    }
-    if (!motion() || !startPreview) return;
-    if (!preview || Math.sign(dx) !== direction) {
-      preview?.clear();
-      direction = Math.sign(dx);
-      preview = startPreview(
-        panel(id),
-        panel(stepTape(id, direction)),
-        direction,
+if (new URLSearchParams(location.search).get("view") === "text") {
+  // Visibility only triggers the drag hint. Selection owns the page colour.
+  const enterDeck = new IntersectionObserver(
+    (entries) => {
+      if (
+        !entries.some(
+          (entry) =>
+            entry.intersectionRatio >= 0.45 &&
+            entry.target.parentElement === panel(active),
+        )
+      )
+        return;
+      enterDeck.disconnect();
+      const hero = panel(active).querySelector<HTMLElement>(".hero")!;
+      hero.classList.add("hinted");
+      hero.addEventListener(
+        "animationend",
+        () => hero.classList.remove("hinted"),
+        { once: true },
       );
+    },
+    { threshold: 0.45 },
+  );
+  collection
+    .querySelectorAll(".hero")
+    .forEach((hero) => enterDeck.observe(hero));
+  document.addEventListener("motionchange", interrupt);
+  window.addEventListener("resize", interrupt);
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (preview) interrupt();
+    },
+    { passive: true },
+  );
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      pending = undefined;
+      clear();
     }
-    preview.draw(
-      Math.min(0.96, (Math.abs(dx) / dragging.width) * 1.65),
-      e.clientY / innerHeight,
-    );
   });
-  host.addEventListener("pointerup", (e) => {
-    if (dragging?.pointer !== e.pointerId) return;
-    const dx = dragging.x - e.clientX;
-    const fraction = Math.abs(dx) / dragging.width;
-    const finish =
-      fraction >= 0.25 ||
-      (Math.abs(dx) > Math.max(34, dragging.width * 0.06) &&
-        e.timeStamp - dragging.time < 320);
-    settle(
-      finish ? stepTape(id, Math.sign(dx)) : undefined,
-      Math.min(0.96, fraction * 1.65),
-      e.clientY / innerHeight,
-    );
-  });
-  for (const event of ["pointercancel", "lostpointercapture"] as const) {
-    host.addEventListener(event, (e) => {
-      if (dragging?.pointer === e.pointerId) clear();
+  keys.forEach((key, i) => {
+    key.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)
+        return;
+      event.preventDefault();
+      const id = disciplines[i];
+      choose(id, Math.sign(i - disciplines.indexOf(pending ?? active)));
     });
+    key.addEventListener("keydown", (event) => {
+      if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+      event.preventDefault();
+      const dir = event.key === "ArrowLeft" ? -1 : 1;
+      const id = stepTape(disciplines[i], dir);
+      keys[disciplines.indexOf(id)].focus();
+      choose(id, dir);
+    });
+  });
+
+  // Preload adjacent editions only as the deck approaches the viewport.
+  const nearDeck = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      nearDeck.disconnect();
+      async function enhance() {
+        if (!motion()) return;
+        document.removeEventListener("motionchange", enhance);
+        for (const id of disciplines) image(id).loading = "eager";
+        try {
+          startPreview = (await import("./effects/liquid")).lens();
+        } catch {
+          /* The DOM swipe remains available. */
+        }
+      }
+      document.addEventListener("motionchange", enhance);
+      void enhance();
+    },
+    { rootMargin: "40px" },
+  );
+  collection
+    .querySelectorAll(".hero")
+    .forEach((hero) => nearDeck.observe(hero));
+
+  for (const id of disciplines) {
+    const host = panel(id).querySelector<HTMLElement>(".hero")!;
+    host.addEventListener("pointerdown", (e) => {
+      if (
+        !e.isPrimary ||
+        e.button !== 0 ||
+        (e.target as Element).closest("a,button")
+      )
+        return;
+      interrupt();
+      if (active !== id) return;
+      host.setPointerCapture(e.pointerId);
+      dragging = {
+        pointer: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        time: e.timeStamp,
+        width: host.clientWidth,
+      };
+    });
+    let direction = 0;
+    host.addEventListener("pointermove", (e) => {
+      if (dragging?.pointer !== e.pointerId) return;
+      const dx = dragging.x - e.clientX;
+      if (
+        !preview &&
+        Math.abs(e.clientY - dragging.y) > Math.max(12, Math.abs(dx))
+      ) {
+        clear();
+        return;
+      }
+      if (Math.abs(dx) < 6) {
+        preview?.clear();
+        preview = undefined;
+        return;
+      }
+      if (!motion() || !startPreview) return;
+      if (!preview || Math.sign(dx) !== direction) {
+        preview?.clear();
+        direction = Math.sign(dx);
+        preview = startPreview(
+          panel(id),
+          panel(stepTape(id, direction)),
+          direction,
+        );
+      }
+      preview.draw(
+        Math.min(0.96, (Math.abs(dx) / dragging.width) * 1.65),
+        e.clientY / innerHeight,
+      );
+    });
+    host.addEventListener("pointerup", (e) => {
+      if (dragging?.pointer !== e.pointerId) return;
+      const dx = dragging.x - e.clientX;
+      const fraction = Math.abs(dx) / dragging.width;
+      const finish =
+        fraction >= 0.25 ||
+        (Math.abs(dx) > Math.max(34, dragging.width * 0.06) &&
+          e.timeStamp - dragging.time < 320);
+      settle(
+        finish ? stepTape(id, Math.sign(dx)) : undefined,
+        Math.min(0.96, fraction * 1.65),
+        e.clientY / innerHeight,
+      );
+    });
+    for (const event of ["pointercancel", "lostpointercapture"] as const) {
+      host.addEventListener(event, (e) => {
+        if (dragging?.pointer === e.pointerId) clear();
+      });
+    }
   }
 }
 // Keep the tape permalink intact for scrolling within the current edition.
