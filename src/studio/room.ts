@@ -6,6 +6,7 @@ import {
   box,
   cylinder,
   paint,
+  weather,
   print,
   label,
   ink,
@@ -83,45 +84,75 @@ function accessories(scene: T.Scene, refresh: () => void) {
   book.rotation.order = "YXZ";
   book.rotation.y = -0.14;
   book.rotation.x = -Math.PI / 2;
-  box(book, "#732b1c", 0.215, 0.24, 0.039, 0, 0, 0, 0.008);
-  box(book, cream, 0.21, 0.23, 0.03, 0.004, 0, 0.001);
-  box(book, "#d44e26", 0.218, 0.241, 0.006, 0, 0, 0.021);
-  box(book, ink, 0.009, 0.244, 0.005, 0.078, 0, 0.025);
-  print(
+  const cover = paint(640, 704, (c) => {
+    c.fillStyle = "#b34c2e";
+    c.fillRect(0, 0, 640, 704);
+    // Faded cloth and exposed fibres at the corners.
+    for (const x of [0, 640]) {
+      for (const y of [0, 704]) {
+        const fade = c.createRadialGradient(x, y, 0, x, y, 108);
+        fade.addColorStop(0, "#ffe7b9");
+        fade.addColorStop(0.25, "#edb27b88");
+        fade.addColorStop(1, "#bd6c3900");
+        c.fillStyle = fade;
+        c.fillRect(0, 0, 640, 704);
+      }
+    }
+    c.fillStyle = "#efdeb7";
+    c.fillRect(88, 123, 435, 314);
+    c.fillStyle = ink;
+    c.font = "900 116px sans-serif";
+    c.fillText("MY", 108, 252);
+    c.font = "900 102px sans-serif";
+    c.fillText("BACKGROUND", 108, 380, 395);
+    c.fillRect(108, 403, 395, 6);
+    weather(c, 21);
+  });
+  const cloth = new T.MeshStandardMaterial({
+    map: cover,
+    roughness: 0.94,
+    bumpMap: cover,
+    bumpScale: 0.00055,
+  });
+  const pages = paint(256, 96, (c) => {
+    c.fillStyle = "#e3d1a5";
+    c.fillRect(0, 0, 256, 96);
+    for (let y = 0; y < 96; y += 3) {
+      c.fillStyle = y % 12 ? "#aa845650" : "#845f3980";
+      c.fillRect(0, y, 256, 1);
+    }
+    weather(c, 33);
+  });
+  box(book, "#753928", 0.218, 0.241, 0.004, 0, 0, -0.013);
+  box(
     book,
-    paint(512, 512, (c) => {
-      c.fillStyle = "#ffedd0";
-      c.fillRect(0, 0, 512, 206);
-      c.fillStyle = ink;
-      c.font = "900 73px sans-serif";
-      c.fillText("MY", 20, 84);
-      c.font = "900 59px sans-serif";
-      c.fillText("BACKGROUND", 20, 163, 472);
-      c.fillStyle = "#fff6e2";
-      c.font = "bold 44px sans-serif";
-      for (const [i, title] of [
-        "Experience",
-        "Education",
-        "Leadership",
-      ].entries())
-        c.fillText(title, 18, 267 + 53 * i);
-    }),
-    0.145,
-    0.19,
-    -0.009,
+    new T.MeshStandardMaterial({ map: pages }),
+    0.212,
+    0.235,
+    0.022,
     0,
-    0.025,
+    0,
+    0,
   );
-  for (let i = 0; i < 13; i++)
-    cylinder(
+  box(book, cloth, 0.218, 0.241, 0.004, 0, 0, 0.013, 0.002);
+  box(book, "#352c29", 0.01, 0.244, 0.033, 0.083, 0, 0);
+  const coil = new T.TorusGeometry(0.018, 0.0019, 6, 24);
+  const wire = new T.MeshStandardMaterial({
+    color: "#514c41",
+    roughness: 0.38,
+    metalness: 0.5,
+  });
+  for (let i = 0; i < 13; i++) {
+    const ring = add(
       book,
-      ink,
-      0.006,
-      0.04,
-      -0.102,
+      new T.Mesh(coil, wire),
+      -0.104,
       0.106 - i * 0.0178,
-      0.019,
-    ).rotation.x = Math.PI / 2;
+      0,
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.castShadow = true;
+  }
   const card = add(scene, new T.Group(), businessCard.x, 0.006, businessCard.z);
   card.rotation.order = "YXZ";
   card.rotation.y = 0.105;
