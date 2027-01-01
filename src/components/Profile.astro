@@ -1,6 +1,7 @@
 ---
 import { Picture } from "astro:assets";
 import portrait from "../assets/jakub.png";
+import Affiliation from "./Affiliation.astro";
 ---
 
 <section class="profile" id="about" aria-labelledby="name" tabindex="-1">
@@ -16,8 +17,12 @@ import portrait from "../assets/jakub.png";
     <p>
       Incoming Tech Intern at <strong>Fidelity Investments</strong>
       <br />
-      Computer Science at the <strong>University of Galway</strong>
+      Computer Science student
     </p>
+    <div class="affiliations">
+      <Affiliation organisation="University of Galway" />
+      <Affiliation organisation="CompSoc" />
+    </div>
     <div class="actions">
       <a class="explore" href="#tapes">
         <span aria-hidden="true" class="grip"></span>Explore my work
@@ -47,6 +52,15 @@ import portrait from "../assets/jakub.png";
 </section>
 
 <style>
+  .affiliations {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px clamp(14px, 2vw, 28px);
+    margin-top: 16px;
+    font-size: clamp(13px, 1.4vw, 17px);
+    font-weight: 550;
+  }
   .portrait {
     position: relative;
     isolation: isolate;

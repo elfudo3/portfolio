@@ -111,6 +111,10 @@ test("profile first, team projects, leadership and tape logos on mobile", async 
     "Jakub Zeman",
   );
   await expect(page.locator("#about")).toBeInViewport();
+  for (const name of ["University of Galway", "CompSoc"]) {
+    const affiliation = page.locator("#about").getByText(name, { exact: true });
+    await expect(affiliation.locator("img")).toBeVisible();
+  }
   await expect(page.locator("#about")).toContainText(
     "Incoming Tech Intern at Fidelity Investments",
   );

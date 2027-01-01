@@ -1,0 +1,42 @@
+---
+import { Image } from "astro:assets";
+import galway from "../assets/logos/galway.png";
+import compsoc from "../assets/logos/compsoc.png";
+
+interface Props {
+  organisation: "University of Galway" | "CompSoc";
+}
+const { organisation } = Astro.props;
+const society = organisation === "CompSoc";
+---
+
+<span class="affiliation">
+  <span class:list={["symbol", { society }]}>
+    <Image src={society ? compsoc : galway} width={320} format="webp" alt="" />
+  </span>
+  {organisation}
+</span>
+
+<style>
+  .affiliation {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+  }
+  /* Show the emblem at the left of each original horizontal wordmark. */
+  .symbol {
+    flex: none;
+    width: 1.65em;
+    height: 1.65em;
+    overflow: hidden;
+  }
+  .symbol img {
+    height: 100%;
+    width: auto;
+    max-width: none;
+  }
+  .society img {
+    height: 125%;
+    transform: translate(-5%, -10%);
+  }
+</style>
