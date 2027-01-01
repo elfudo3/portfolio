@@ -607,3 +607,39 @@ test("CRT shows a bare prompt and preserves mid-line edits", async ({
   await field.press("Enter");
   await expect(page.getByRole("button", { name: /BashBook/ })).toBeVisible();
 });
+test("dragging to the player loads the indicated project, dropping elsewhere cancels", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#studio")).toHaveAttribute("data-ready", "true");
+  const tape = page.locator('[data-object="software"]');
+  const start = async () => {
+    await tape.hover();
+    const r = (await tape.boundingBox())!;
+    await page.mouse.down();
+    await page.mouse.move(r.x + r.width / 2 + 12, r.y + r.height / 2 + 18, {
+      steps: 4,
+    });
+  };
+  await start();
+  await expect(page.locator(".tray-guide")).toBeVisible();
+  await page.mouse.move(800, 490);
+  await page.mouse.up();
+  await expect(page.locator("#studio")).toBeVisible();
+  await expect(page).toHaveURL(/\/$/);
+  await page.keyboard.type("wabbit");
+  await page.keyboard.press("Enter");
+  await expect(tape).toBeFocused();
+  await start();
+  const player = page.locator(".tray-guide");
+  await expect(player).toBeVisible({ timeout: 1500 });
+  const rect = (await player.boundingBox())!;
+  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2, {
+    steps: 12,
+  });
+  await page.mouse.up();
+  await expect(page.locator("#project-wabbit details[open]")).toBeVisible();
+});

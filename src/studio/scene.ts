@@ -1,3 +1,4 @@
+import { tapeDrag, type Carry } from "./drag";
 import { cameraFrame, INTRO_MS, TAPE_MS, playback, ramp } from "./timing";
 import { cassettes } from "./cassettes";
 import { controls } from "./targets";
@@ -6,7 +7,10 @@ import * as T from "three";
 import type { Stage } from "./app";
 import { computer } from "./crt";
 import { add, box, paint } from "./geometry";
-export async function mount(studio: HTMLElement): Promise<Stage> {
+export async function mount(
+  studio: HTMLElement,
+  drop: (button: HTMLAnchorElement) => void,
+): Promise<Stage> {
   const canvas = studio.querySelector("canvas")!;
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -90,7 +94,10 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
     tapeTime = 0;
   let intro: number | undefined;
   const overlay = studio.querySelector<HTMLElement>(".console")!;
+  let settling: Carry | undefined;
+  let dropped: Carry | undefined;
   function stop() {
+    settling = undefined;
     const old = transition;
     transition = undefined;
     old?.finish();
@@ -137,7 +144,12 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
     };
   }
   canvas.parentElement!.onpointermove = (e) => {
-    if (!motion() || studio.classList.contains("compact")) return;
+    if (
+      !motion() ||
+      studio.dataset.holding ||
+      studio.classList.contains("compact")
+    )
+      return;
     const rect = canvas.getBoundingClientRect();
     offset = ((e.clientX - rect.left) / rect.width - 0.5) * 0.084;
     request();
@@ -157,6 +169,29 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
   }
   const crt = await computer(scene, studio, invalidate);
   const switchLamp = room(scene, () => request());
+  const drag = tapeDrag(
+    studio,
+    canvas,
+    () => request(),
+    (guide) => deck.positionGuide(camera, canvas, guide),
+    (carry, accepted, button) => {
+      if (accepted) {
+        dropped = carry;
+        drop(button);
+      } else {
+        void animate("return", 380, (ms) => {
+          const remaining = 1 - ramp(ms, 0, 380);
+          settling = remaining
+            ? {
+                ...carry,
+                weight: carry.weight * remaining,
+                tray: carry.tray * remaining,
+              }
+            : undefined;
+        });
+      }
+    },
+  );
   function render() {
     frame = 0;
     if (!studio.dataset.ready || studio.hidden || document.hidden) return;
@@ -189,10 +224,18 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
     const mobile = w < 760 || w / studio.clientHeight < 1.16;
     studio.classList.toggle("compact", mobile);
     deck.update(tape, tapeTime, motion() ? hover : "", studio.dataset.tape);
+    if (drag.current) {
+      drag.current.weight = motion() ? ramp(drag.age, 0, 170) : 1;
+      drag.current.tray = motion() ? ramp(drag.age, 0, 310) : 1;
+      if (drag.current.tray < 1) request();
+    }
+    const held = drag.current ?? settling;
     const pan =
-      mobile && tape >= 0
-        ? ramp(tapeTime, 0, 500) * (1 - ramp(tapeTime, 1800, 800))
-        : 0;
+      mobile && held && tape < 0
+        ? held.tray
+        : mobile && tape >= 0
+          ? ramp(tapeTime, 0, 500) * (1 - ramp(tapeTime, 1800, 800))
+          : 0;
     const deskSpan = mobile
       ? Math.max(0.79, (0.61 * h) / w)
       : Math.max(0.86, (1.58 * h) / w);
@@ -212,6 +255,11 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
     );
     camera.lookAt(-0.44 * pan, 0.255 + progress * 0.14, 0.04);
     camera.updateProjectionMatrix();
+    if (held) {
+      camera.updateMatrixWorld();
+      deck.carry(held, camera, canvas);
+      drag.refresh();
+    }
     if (dirty) {
       crt.draw(intro);
       dirty = false;
@@ -290,13 +338,35 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
     focus,
     async play(index, reverse = false) {
       studio.classList.remove("zoom");
-      if (!motion() || studio.dataset.fallback) return;
-      await animate(reverse ? "eject" : "insert", TAPE_MS, (elapsed) => {
-        const state = playback(elapsed, reverse);
-        tape = index;
-        tapeTime = state.ms;
-        progress = state.zoom;
-      });
+      const from = dropped;
+      dropped = undefined;
+      if (!motion() || studio.dataset.fallback) {
+        request();
+        return;
+      }
+      const lead = from ? 340 : 0;
+      const skip = from ? 1800 : 0;
+      await animate(
+        reverse ? "eject" : "insert",
+        TAPE_MS - skip + lead,
+        (elapsed) => {
+          if (from) {
+            const t = ramp(elapsed, 0, lead);
+            settling =
+              t < 1
+                ? {
+                    ...from,
+                    weight: from.weight * (1 - t),
+                    tray: from.tray + (1 - from.tray) * t,
+                  }
+                : undefined;
+          }
+          const state = playback(skip + Math.max(0, elapsed - lead), reverse);
+          tape = index;
+          tapeTime = state.ms;
+          progress = state.zoom;
+        },
+      );
       if (reverse && !transition) {
         tape = -1;
         request();

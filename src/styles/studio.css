@@ -747,3 +747,61 @@
     margin-bottom: 1%;
   }
 }
+#studio[data-ready] .targets a:has(b) {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#studio[data-holding],
+#studio[data-holding] .targets a:has(b) {
+  cursor: grabbing;
+}
+#studio:is([data-holding], [data-sequence="insert"], [data-sequence="return"])
+  .targets
+  > a[data-object]:has(b) {
+  outline: 0 !important;
+  box-shadow: none !important;
+}
+#studio[data-ready]:is(
+    [data-holding],
+    [data-sequence="insert"],
+    [data-sequence="return"]
+  ):not(.compact)
+  .targets
+  > a[data-object]:focus-visible {
+  background: none;
+  border: 0;
+  color: transparent;
+}
+.tray-guide {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  border: 2px dashed #ffe1aa;
+  box-shadow: 0 0 16px #f7b75566;
+  border-radius: 6px;
+  z-index: 3;
+}
+.tray-guide:before {
+  content: "DROP HERE";
+  position: absolute;
+  left: 50%;
+  top: -1px;
+  transform: translate(-50%, -100%);
+  background: #ffe1aa;
+  color: #14282a;
+  white-space: nowrap;
+  font: 12px var(--mono);
+  letter-spacing: 0.08em;
+  padding: 4px 10px;
+}
+.tray-guide.over {
+  border: 2px solid var(--mint);
+  box-shadow: 0 0 22px #79ffd19c;
+}
+.tray-guide.over:before {
+  content: "RELEASE TO PLAY";
+  background: var(--mint);
+}

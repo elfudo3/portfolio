@@ -1,3 +1,4 @@
+import type { Carry } from "./drag";
 import { ramp } from "./timing";
 import * as T from "three";
 import { disciplines, tapes } from "../disciplines";
@@ -123,5 +124,45 @@ export function cassettes(scene: T.Scene) {
       item.rotation.z = -0.065 * arc;
     });
   }
-  return { update };
+  // Intersect the pointer ray with a plane in front of the equipment.
+  // Keep the grab independent of the camera angle and viewport scale.
+  const ray = new T.Raycaster();
+  const plane = new T.Plane(new T.Vector3(0, 0, 1), -1.08);
+  const point = new T.Vector3();
+  function positionGuide(
+    camera: T.OrthographicCamera,
+    canvas: HTMLCanvasElement,
+    guide: HTMLElement,
+  ) {
+    const bounds = canvas.getBoundingClientRect();
+    const scale = bounds.height / (camera.top - camera.bottom);
+    const player = rack
+      .localToWorld(new T.Vector3(0, 0.085, 0.29))
+      .project(camera);
+    guide.style.left =
+      canvas.offsetLeft + ((1 + player.x) * bounds.width) / 2 + "px";
+    guide.style.top =
+      canvas.offsetTop + ((1 - player.y) * bounds.height) / 2 + "px";
+    guide.style.width = 0.396 * scale + "px";
+    guide.style.height = 0.187 * scale + "px";
+  }
+  function carry(
+    state: Carry,
+    camera: T.OrthographicCamera,
+    canvas: HTMLCanvasElement,
+  ) {
+    const bounds = canvas.getBoundingClientRect();
+    drawer.position.z = 0.274 * state.tray;
+    const { item, rim } = slots[state.index];
+    rim.visible = false;
+    const x = (state.x - bounds.left) / bounds.width;
+    const y = Math.min(0.91, (state.y - bounds.top) / bounds.height);
+    ray.setFromCamera(new T.Vector2(2 * x - 1, 1 - 2 * y), camera);
+    ray.ray.intersectPlane(plane, point);
+    rack.worldToLocal(point);
+    item.position.lerp(point, state.weight);
+    item.rotation.x = 0.52 * state.weight;
+    item.rotation.z = -0.035 * state.weight;
+  }
+  return { update, carry, positionGuide };
 }

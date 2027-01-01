@@ -251,7 +251,12 @@ export function boot() {
     if (loading || studio.hidden) return;
     loading = true;
     void import("./scene")
-      .then((m) => m.mount(studio))
+      .then((m) =>
+        m.mount(studio, (button) => {
+          click();
+          void select(button.hash.slice(1), button);
+        }),
+      )
       .then((s) => {
         scene = s;
         s.sync();
