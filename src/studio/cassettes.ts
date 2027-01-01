@@ -1,3 +1,4 @@
+import { ramp } from "./timing";
 import * as T from "three";
 import { disciplines, tapes } from "../disciplines";
 import {
@@ -12,7 +13,7 @@ import {
   orange,
 } from "./geometry";
 const colors = ["#7defc0", "#6ec5ff", "#ffbc49", "#ff7560"];
-const ease = (t: number) => T.MathUtils.smoothstep(t, 0, 1);
+
 export function cassettes(scene: T.Scene) {
   const rack = add(scene, new T.Group(), -0.45, 0.005, 0.038);
   rack.rotation.y = 0.16;
@@ -52,25 +53,40 @@ export function cassettes(scene: T.Scene) {
       cylinder(item, cream, 0.027, 0.005, x, 0.036, 0);
       cylinder(item, ink, 0.015, 0.006, x, 0.039, 0);
     }
-    return { id, item, y };
+    const rim = box(
+      item,
+      new T.MeshBasicMaterial({ color: colors[i] }),
+      0.345,
+      0.063,
+      0.008,
+      0,
+      0,
+      0.087,
+    );
+    rim.visible = false;
+    return { id, item, y, rim };
   });
-  box(rack, "#c9b894", 0.398, 0.168, 0.301, 0, 0.085, 0.026, 0.008);
-  const door = add(rack, new T.Group(), -0.061, 0.036, 0.18);
-  box(door, ink, 0.232, 0.114, 0.015, 0, 0.057, 0);
-  box(door, "#49504b", 0.212, 0.09, 0.005, 0, 0.057, 0.009);
-  const reels = [-0.055, 0.055].map((x) => {
-    const reel = add(door, new T.Group(), x, 0.057, 0.015);
-    cylinder(reel, ink, 0.039, 0.006, 0, 0, 0).rotation.x = Math.PI / 2;
-    cylinder(reel, cream, 0.021, 0.008, 0, 0, 0).rotation.x = Math.PI / 2;
-    box(reel, ink, 0.008, 0.032, 0.004, 0, 0, 0.005);
-    return reel;
+  // The player has a full-width horizontal tray with space for the unscaled tape.
+  for (const x of [-0.19, 0.19])
+    box(rack, cream, 0.018, 0.17, 0.3, x, 0.085, 0.026);
+  for (const y of [0.023, 0.16])
+    box(rack, cream, 0.365, y < 0.1 ? 0.046 : 0.02, 0.3, 0, y, 0.026);
+  box(rack, ink, 0.364, 0.105, 0.009, 0, 0.097, -0.118);
+  const drawer = add(rack, new T.Group(), 0, 0, 0);
+  box(drawer, ink, 0.356, 0.012, 0.246, 0, 0.057, 0.048);
+  box(drawer, ink, 0.355, 0.092, 0.012, 0, 0.098, 0.18);
+  box(drawer, "#404846", 0.33, 0.077, 0.004, 0, 0.098, 0.187);
+  const reels = [-0.067, 0.067].map((x) => {
+    const wheel = add(drawer, new T.Group(), x, 0.098, 0.19);
+    cylinder(wheel, ink, 0.033, 0.004, 0, 0, 0).rotation.x = Math.PI / 2;
+    cylinder(wheel, cream, 0.017, 0.007, 0, 0, 0).rotation.x = Math.PI / 2;
+    box(wheel, ink, 0.007, 0.026, 0.004, 0, 0, 0.004);
+    return wheel;
   });
-  const key = box(rack, orange, 0.047, 0.03, 0.021, 0.147, 0.05, 0.18);
+  const key = box(rack, orange, 0.047, 0.022, 0.021, 0.145, 0.024, 0.18);
   for (let i = 0; i < 3; i++)
-    box(rack, ink, 0.014, 0.029, 0.016, 0.072 + i * 0.019, 0.05, 0.18);
-  for (let i = 0; i < 6; i++)
-    box(rack, ink, 0.099, 0.004, 0.004, 0.122, 0.089 + i * 0.009, 0.179);
-  print(rack, label("STEREO", ink, cream), 0.107, 0.023, 0.12, 0.148, 0.179);
+    box(rack, ink, 0.014, 0.022, 0.016, 0.063 + i * 0.019, 0.024, 0.18);
+  print(rack, label("STEREO", ink, cream), 0.107, 0.023, -0.113, 0.025, 0.179);
   const led = add(
     scene,
     new T.PointLight(0xffaa44, 0, 0.85),
@@ -78,27 +94,33 @@ export function cassettes(scene: T.Scene) {
     0.29,
     0.45,
   );
-  function update(index = -1, t = 0, hover = "") {
-    door.rotation.x = 0.55 * (ease(t / 0.33) - ease((t - 0.58) / 0.19));
-    key.position.z = 0.18 - 0.012 * ease((t - 0.73) / 0.05);
-    for (const reel of reels) reel.rotation.z = 10 * Math.max(0, t - 0.65);
-    led.intensity = index < 0 ? 0 : 0.22 * ease(t / 0.6);
+  function update(index = -1, ms = 0, hover = "", hint = "") {
+    const tray = ramp(ms, 260, 850) - ramp(ms, 1820, 700);
+    drawer.position.z = 0.274 * tray;
+    key.position.z = 0.18 - 0.012 * ramp(ms, 2490, 200);
+    const spin = Math.max(0, ms - 2560) / 1000;
+    for (const reel of reels)
+      reel.rotation.z = (10 * spin * spin) / (spin + 0.45);
+    led.intensity = index < 0 ? 0 : 0.26 * ramp(ms, 2370, 580);
     if (index >= 0) led.color.set(colors[index]);
-    slots.forEach(({ item, y, id }, i) => {
+    slots.forEach(({ item, y, id, rim }, i) => {
       const play = index === i;
-      const out = play ? ease(t / 0.28) : 0;
-      const lower = play ? ease((t - 0.27) / 0.33) : 0;
-      const enter = play ? ease((t - 0.57) / 0.15) : 0;
+      const out = play ? ramp(ms, 0, 700) : 0;
+      const lower = play ? ramp(ms, 700, 1100) : 0;
+      const slide = play ? ramp(ms, 1820, 700) : 0;
+      const arc = Math.sin(lower * Math.PI);
+      rim.visible = hint === id && index < 0;
       item.position.set(
-        -0.06 * lower,
-        y + 0.024 * out + (0.09 - y - 0.024) * lower,
+        -0.023 * arc,
+        y + (0.093 - y) * lower + 0.028 * arc,
         0.031 +
-          0.268 * out -
-          0.163 * enter +
-          (id === hover && index < 0 ? 0.024 : 0),
+          0.291 * out -
+          0.274 * slide +
+          0.04 * arc +
+          (index < 0 ? (hint === id ? 0.046 : hover === id ? 0.018 : 0) : 0),
       );
-      item.rotation.x = lower * 1.52;
-      item.scale.setScalar(1 - 0.48 * lower);
+      item.rotation.x = 0.39 * arc;
+      item.rotation.z = -0.065 * arc;
     });
   }
   return { update };
