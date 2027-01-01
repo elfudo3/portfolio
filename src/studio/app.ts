@@ -99,12 +99,17 @@ export function boot() {
     eject.textContent = mode === "tape" ? "Eject · Desk" : "Back to desk";
     scene?.sync();
     if (desk) {
-      if (previous >= 0 && scene) void scene.play(previous, true);
       window.scrollTo(0, 0);
-      if (last) {
-        last.focus({ preventScroll: true });
-        last = null;
+      const restore = last;
+      last = null;
+      const ticket = version;
+      function restoreFocus() {
+        if (ticket === version && !studio.hidden)
+          restore?.focus({ preventScroll: true });
       }
+      if (previous >= 0 && scene)
+        void scene.play(previous, true).then(restoreFocus);
+      else restoreFocus();
       return;
     }
     if (body.dataset.motion === "on")
@@ -226,6 +231,7 @@ export function boot() {
   studio.querySelector(".console")!.addEventListener("focusout", (event) => {
     const next = (event as FocusEvent).relatedTarget;
     if (
+      next !== studio.querySelector("#unzoom") &&
       next instanceof Node &&
       !studio.querySelector(".console")!.contains(next) &&
       studio.classList.contains("zoom")
@@ -237,6 +243,7 @@ export function boot() {
     interacted = true;
     if (studio.dataset.sequence === "intro") scene?.sync();
   }
+  studio.querySelector<HTMLButtonElement>("#skip-intro")!.onclick = skip;
   window.addEventListener("pointerdown", skip, true);
   window.addEventListener("keydown", skip, true);
   let loading = false;

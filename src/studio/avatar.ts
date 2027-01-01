@@ -79,6 +79,7 @@ export function createAvatar(base: string, invalidate: () => void) {
             : null;
       if (!source) return;
       ctx.save();
+      ctx.shadowBlur = 0;
       ctx.globalCompositeOperation = "screen";
       ctx.drawImage(source, x, y, size, size);
       ctx.restore();

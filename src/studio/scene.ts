@@ -177,7 +177,7 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
         transition = undefined;
         delete studio.dataset.sequence;
         ended.finish();
-      } else request();
+      } else request(intro === undefined || intro >= 6750);
     }
     if (!roomDirty && dirty) {
       crt.draw(intro);
@@ -231,7 +231,9 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
     overlay.style.height = 0.222 * scale + "px";
     overlay.style.left = ((1 + center.x) * w) / 2 + "px";
     overlay.style.top = canvas.offsetTop + ((1 - center.y) * h) / 2 + "px";
-    overlay.style.opacity = String(ramp(progress, 0.38, 0.55));
+    overlay.style.opacity = studio.classList.contains("zoom")
+      ? String(ramp(progress, 0.38, 0.55))
+      : "0";
     studio.style.setProperty(
       "--fade",
       String(tape >= 0 ? ramp(tapeTime, 3420, 380) : 0),
