@@ -1,0 +1,81 @@
+---
+import { disciplines, tapes } from "../disciplines";
+import "../styles/studio.css";
+---
+
+<main id="studio" hidden data-base={import.meta.env.BASE_URL + "studio/"}>
+  <div class="studio-bar">
+    <h1>
+      <span class="mark"></span>Jakub Zeman <small>/ elfudo</small>
+    </h1>
+    <div>
+      <button id="audio" aria-pressed="false">
+        Sound off
+      </button>
+      <button id="animate" aria-pressed="true">
+        Motion on
+      </button>
+      <a href="?view=text">Text view</a>
+    </div>
+  </div>
+  <div class="stage">
+    <canvas aria-hidden="true"></canvas>
+    <div class="targets">
+      <button data-object="screen" aria-label="Focus terminal">
+        Terminal
+      </button>
+      {disciplines.map((id, i) => (
+        <a href={"#" + id} data-object={id}>
+          <b>0{i + 1}</b>
+          {tapes[id].label}
+        </a>
+      ))}
+      <a href="#experience" data-object="experience">
+        Notebook
+      </a>
+      <a href="#links" data-object="links">
+        Contact
+      </a>
+      <button data-object="lamp" aria-pressed="true">
+        Lamp
+      </button>
+    </div>
+  </div>
+  <div class="console">
+    <div id="feedback" hidden>
+      <div role="status"></div>
+      <div class="matches"></div>
+    </div>
+    <label>
+      <span aria-hidden="true">❯</span>
+      <input
+        aria-label="Search projects or enter a command"
+        type="search"
+        maxlength="96"
+        spellcheck="false"
+        autocomplete="off"
+        placeholder="Search projects or type help"
+      />
+      <button id="send" aria-label="Run command">
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M20 5v10H4m6-6-6 6 6 6" />
+        </svg>
+      </button>
+    </label>
+  </div>
+  <div class="studio-foot">
+    <span>Galway, Ireland</span>
+    <span>Computer Science · Incoming Tech Intern at Fidelity Investments</span>
+    <a href={import.meta.env.BASE_URL + "studio/credits.md"}>Model credit</a>
+  </div>
+</main>
+<a hidden id="eject" href="#portfolio">
+  Eject · Desk
+</a>

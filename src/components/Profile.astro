@@ -1,6 +1,4 @@
 ---
-import { Picture } from "astro:assets";
-import portrait from "../assets/jakub.png";
 import Affiliation from "./Affiliation.astro";
 ---
 
@@ -36,18 +34,12 @@ import Affiliation from "./Affiliation.astro";
       <i></i>
       <i></i>
     </div>
-    <Picture
-      src={portrait}
-      widths={[420, 660, 1040]}
-      sizes="(max-width:760px) 80vw, (max-width:1300px) 41vw, 540px"
-      loading="eager"
-      fetchpriority="high"
-      formats={["avif"]}
-      fallbackFormat="webp"
-      quality={82}
-      alt="Jakub Zeman in a phosphor hologram"
+    <img
+      src={import.meta.env.BASE_URL + "studio/avatar.png"}
+      width="384"
+      height="384"
+      alt="Jakub's Memoji"
     />
-    <div class="beam" aria-hidden="true"></div>
   </figure>
 </section>
 
@@ -74,16 +66,9 @@ import Affiliation from "./Affiliation.astro";
       transparent
     );
   }
-  .portrait :global(picture) {
-    display: block;
-    width: 87%;
-    filter: hue-rotate(var(--hue, 29deg)) saturate(0.88) contrast(1.09);
-    mask-image: linear-gradient(
-      to bottom,
-      #000 64%,
-      #000a 83%,
-      transparent 100%
-    );
+  .portrait img {
+    width: 72%;
+    mix-blend-mode: screen;
   }
   .portrait::after {
     content: "";

@@ -1,3 +1,4 @@
+import { boot } from "./studio/app";
 import { setupHeadings } from "./effects/decrypt";
 import "./effects/motion";
 import {
@@ -82,10 +83,15 @@ function choose(id: Discipline, dir: number) {
 function restore() {
   pending = undefined;
   clear();
-  const id = selectedTape(location.hash);
+  const hash = document
+    .getElementById(location.hash.slice(1))
+    ?.closest(".tape")?.id;
+  const id = selectedTape(hash ? "#" + hash : location.hash);
   show(
     id,
-    ["#" + id, "#" + id + "-work"].includes(location.hash) ? id : "profile",
+    hash || ["#" + id, "#" + id + "-work"].includes(location.hash)
+      ? id
+      : "profile",
   );
 }
 restore();
@@ -296,3 +302,5 @@ document.addEventListener("keydown", (e) => {
 });
 
 setupHeadings();
+
+boot();

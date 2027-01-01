@@ -54,7 +54,7 @@ export function createAvatar(base: string, invalidate: () => void) {
       invalidate();
       frame = next.requestVideoFrameCallback(update);
     }
-    if (next.requestVideoFrameCallback) update();
+    if (typeof next.requestVideoFrameCallback === "function") update();
     else next.ontimeupdate = invalidate;
     void next.play().catch(() => {
       if (current === next) invalidate();

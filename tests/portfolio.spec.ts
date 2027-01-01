@@ -5,7 +5,7 @@ import { disciplines, tapes } from "../src/disciplines";
 test("tape links, keyboard selection, history and unknown URLs", async ({
   page,
 }) => {
-  await page.goto("/#unknown");
+  await page.goto("/?view=text#unknown");
   const current = page.locator("nav [aria-current]");
   await expect(current).toHaveAttribute("href", "#software");
   await page.locator('[data-key="network"]').press("Enter");
@@ -27,7 +27,7 @@ test("tape links, keyboard selection, history and unknown URLs", async ({
 test("the tape has one selector and a responsive project layout", async ({
   page,
 }) => {
-  await page.goto("/#data");
+  await page.goto("/?view=text#data");
   const selector = page.getByRole("navigation", { name: "Choose a tape" });
   await expect(selector.getByRole("link")).toHaveText([
     "Software",
@@ -56,7 +56,7 @@ test("content and disclosures work without scripts", async ({
   baseURL,
 }) => {
   const page = await browser.newPage({ javaScriptEnabled: false, baseURL });
-  await page.goto("/");
+  await page.goto("/?view=text");
   await expect(page.locator(".tape:visible")).toHaveCount(4);
   await page.locator('[data-key="security"]').click();
   await page.locator("#security summary").first().click();
@@ -68,7 +68,7 @@ for (const id of disciplines) {
   test(
     id + " loads, fits and passes automated accessibility checks",
     async ({ page, browserName }) => {
-      await page.goto("/#" + id);
+      await page.goto("/?view=text#" + id);
       await expect(
         page.getByRole("region", { name: tapes[id].role, exact: true }),
       ).toBeVisible();
@@ -106,7 +106,7 @@ test("profile first, team projects, leadership and tape logos on mobile", async 
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/?view=text");
   await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
     "Jakub Zeman",
   );
@@ -144,7 +144,7 @@ test("profile first, team projects, leadership and tape logos on mobile", async 
 test("original project logos remain visible in desktop and mobile views", async ({
   page,
 }) => {
-  await page.goto("/#software-work");
+  await page.goto("/?view=text#software-work");
   for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 900 });
     for (const id of ["wabbit", "poca", "terminal-trainer", "haemofood"]) {
@@ -162,7 +162,7 @@ test("original project logos remain visible in desktop and mobile views", async 
 test("swipe, arrows and cyclic selection work without motion", async ({
   page,
 }) => {
-  await page.goto("/#software");
+  await page.goto("/?view=text#software");
   const art = page.locator(".art:visible");
   const rect = (await art.boundingBox())!;
   const drag = async (fraction: number) => {
@@ -189,7 +189,7 @@ test("animation preferences persist and all logos can pause", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#software");
+  await page.goto("/?view=text#software");
   await page.locator("#software .reel").scrollIntoViewIfNeeded();
   await page.getByRole("button", { name: "Pause logo animation" }).click();
   await expect(page.locator("#software .reel")).not.toHaveClass(/running/);
@@ -205,7 +205,7 @@ test("animation preferences persist and all logos can pause", async ({
 test("the selected theme follows the visitor from the tape to the profile", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/?view=text");
   const accent = () =>
     page.locator(".eyebrow").evaluate((el) => getComputedStyle(el).color);
   expect(await accent()).toBe("rgb(121, 255, 209)");
@@ -222,7 +222,7 @@ test("the selected theme follows the visitor from the tape to the profile", asyn
 });
 
 test("the profile presents a single work action", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/?view=text");
   const profile = page.locator("#about");
   await expect(profile.getByRole("link")).toHaveCount(1);
   await profile.getByRole("link", { name: "Explore my work" }).click();
@@ -233,7 +233,7 @@ test("dragging from the introduction previews the next tape and can reverse", as
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#software");
+  await page.goto("/?view=text#software");
   const area = page.locator("#software .hero");
   const r = (await area.boundingBox())!;
   const x = r.x + r.width * 0.45,
@@ -253,7 +253,7 @@ test("the name cycles every three seconds without moving the introduction", asyn
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/");
+  await page.goto("/?view=text");
   await page.evaluate(() => document.fonts.ready);
   const name = page.getByRole("heading", { level: 1, name: "Jakub Zeman" });
   const intro = page.locator("#about p");
@@ -270,7 +270,7 @@ test("the name cycles every three seconds without moving the introduction", asyn
 test("each tape displays a different logo-only technology strip", async ({
   page,
 }) => {
-  await page.goto("/#software");
+  await page.goto("/?view=text#software");
   for (const [name, logo] of [
     ["Software", "Java"],
     ["Networks", "RouterOS"],
@@ -290,7 +290,7 @@ test("projects with and without screenshots animate open and closed", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.goto("/#software-work");
+  await page.goto("/?view=text#software-work");
   for (const name of ["Wabbit.social", "Terminal Trainer"]) {
     const card = page.getByRole("article").filter({ hasText: name }).first();
     const control = card.locator("summary");
@@ -320,7 +320,7 @@ test("education and leadership prioritise the essentials on mobile", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/#education");
+  await page.goto("/?view=text#education");
   const chapter = page.locator("#education");
   for (const name of ["University of Galway", "CompSoc"]) {
     const heading = page.getByRole("heading", { name, exact: true });
@@ -336,7 +336,7 @@ test("a tall viewport keeps the profile mint until tape selection", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1024, height: 1800 });
-  await page.goto("/");
+  await page.goto("/?view=text");
   await expect(page.locator("#software .hero")).toBeInViewport();
   await expect(page.locator(".eyebrow")).toHaveCSS(
     "color",
@@ -347,4 +347,20 @@ test("a tall viewport keeps the profile mint until tape selection", async ({
     "color",
     "rgb(180, 154, 255)",
   );
+});
+test("workstation keyboard search opens a project and Escape returns to the desk", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const input = page.getByRole("searchbox");
+  await input.fill("linux");
+  await input.press("Enter");
+  await page
+    .getByRole("link", { name: "Terminal Trainer", exact: true })
+    .click();
+  await expect(
+    page.locator("#project-terminal-trainer details"),
+  ).toHaveAttribute("open", "");
+  await page.keyboard.press("Escape");
+  await expect(input).toBeVisible();
 });

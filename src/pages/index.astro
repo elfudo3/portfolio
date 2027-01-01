@@ -8,6 +8,7 @@ import data from "../assets/cassettes/data.png";
 import security from "../assets/cassettes/security.png";
 
 import Project from "../components/Project.astro";
+import Studio from "../components/Studio.astro";
 import Profile from "../components/Profile.astro";
 import Experience from "../components/Experience.astro";
 import Technology from "../components/Technology.astro";
@@ -44,129 +45,135 @@ const projects = (await getCollection("projects")).sort(
     <title>elfudo — Jakub Zeman</title>
   </head>
   <body>
-    <div class="terminal" aria-hidden="true">
-      <canvas hidden></canvas>
-    </div>
-    <a class="skip" href="#portfolio">
-      Skip to portfolio
-    </a>
-    <header class="wrap">
-      <a class="brand" href="#portfolio" aria-label="elfudo home">
-        <span class="mark" aria-hidden="true"></span>elfudo
+    <Studio />
+    <div id="archive">
+      <a hidden id="desk-return" href="?">
+        Desk view
       </a>
-      <button
-        id="menu-switch"
-        type="button"
-        aria-expanded="false"
-        aria-controls="sections"
-        aria-label="Portfolio menu"
-        hidden
-      >
-        <span></span>
-        <span></span>
-      </button>
-      <nav class="sections" id="sections" aria-label="Portfolio">
-        <a href="#tapes">Work</a>
-        <a href="#experience">Background</a>
-        <a href="#links">Links</a>
-      </nav>
-      <div class="tools">
-        <button type="button" class="motion" aria-label="Motion" hidden>
-          <span>Motion</span>
-          <i></i>
-        </button>
+      <div class="terminal" aria-hidden="true">
+        <canvas hidden></canvas>
       </div>
-    </header>
-    <main tabindex="-1" id="portfolio" class="wrap">
-      <Profile />
-      <section
-        class="collection"
-        id="tapes"
-        tabindex="-1"
-        aria-label="Technical tapes"
-      >
-        <div class="section-title">
-          <h2>Technical tapes</h2>
-          <span class="announce" role="status"></span>
-        </div>
-        <nav class="selectors" aria-label="Choose a tape">
-          {disciplines.map((id) => (
-            <a class="key" data-key={id} href={"#" + id}>
-              {tapes[id].label}
-            </a>
-          ))}
+      <a class="skip" href="#portfolio">
+        Skip to portfolio
+      </a>
+      <header class="wrap">
+        <a class="brand" href="#portfolio" aria-label="elfudo home">
+          <span class="mark" aria-hidden="true"></span>elfudo
+        </a>
+        <button
+          id="menu-switch"
+          type="button"
+          aria-expanded="false"
+          aria-controls="sections"
+          aria-label="Portfolio menu"
+          hidden
+        >
+          <span></span>
+          <span></span>
+        </button>
+        <nav class="sections" id="sections" aria-label="Portfolio">
+          <a href="#tapes">Work</a>
+          <a href="#experience">Background</a>
+          <a href="#links">Links</a>
         </nav>
-        {disciplines.map((id, i) => {
-          const tape = tapes[id];
-          const entries = projects.filter((p) => p.data.discipline === id);
+        <div class="tools">
+          <button type="button" class="motion" aria-label="Motion" hidden>
+            <span>Motion</span>
+            <i></i>
+          </button>
+        </div>
+      </header>
+      <main tabindex="-1" id="portfolio" class="wrap">
+        <Profile />
+        <section
+          class="collection"
+          id="tapes"
+          tabindex="-1"
+          aria-label="Technical tapes"
+        >
+          <div class="section-title">
+            <h2>Technical tapes</h2>
+            <span class="announce" role="status"></span>
+          </div>
+          <nav class="selectors" aria-label="Choose a tape">
+            {disciplines.map((id) => (
+              <a class="key" data-key={id} href={"#" + id}>
+                {tapes[id].label}
+              </a>
+            ))}
+          </nav>
+          {disciplines.map((id, i) => {
+            const tape = tapes[id];
+            const entries = projects.filter((p) => p.data.discipline === id);
 
-          return (
-            <section class="tape" id={id} aria-label={tape.role}>
-              <div class="hero">
-                <div class="copy">
-                  <div class="playing mono">
-                    <span aria-hidden="true" class="levels">
-                      <i></i>
-                      <i></i>
-                      <i></i>
-                      <i></i>
-                      <i></i>
-                    </span>{" "}
-                    Now playing <span class="dash"></span>
-                    <span class="serial">
-                      {["SYS-01", "NET-02", "DAT-03", "SEC-04"][i]}
-                    </span>
+            return (
+              <section class="tape" id={id} aria-label={tape.role}>
+                <div class="hero">
+                  <div class="copy">
+                    <div class="playing mono">
+                      <span aria-hidden="true" class="levels">
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                        <i></i>
+                      </span>{" "}
+                      Now playing <span class="dash"></span>
+                      <span class="serial">
+                        {["SYS-01", "NET-02", "DAT-03", "SEC-04"][i]}
+                      </span>
+                    </div>
+                    <h3 class="role-name">{tape.role}</h3>
+                    <p>{tape.intro}</p>
                   </div>
-                  <h3 class="role-name">{tape.role}</h3>
-                  <p>{tape.intro}</p>
+                  <div class="art" aria-hidden="true">
+                    <Picture
+                      draggable="false"
+                      src={artwork[id]}
+                      formats={["avif"]}
+                      fallbackFormat="webp"
+                      quality={82}
+                      widths={[480, 800, 1200]}
+                      sizes="(max-width: 720px) 90vw, (max-width: 1300px) 42vw, 550px"
+                      alt=""
+                      loading="lazy"
+                    />
+                  </div>
+                  <div class="drag-hint">
+                    <span class="mouse">Drag horizontally to switch</span>
+                    <span class="touch">Swipe to switch</span>
+                  </div>
                 </div>
-                <div class="art" aria-hidden="true">
-                  <Picture
-                    draggable="false"
-                    src={artwork[id]}
-                    formats={["avif"]}
-                    fallbackFormat="webp"
-                    quality={82}
-                    widths={[480, 800, 1200]}
-                    sizes="(max-width: 720px) 90vw, (max-width: 1300px) 42vw, 550px"
-                    alt=""
-                    loading="lazy"
-                  />
-                </div>
-                <div class="drag-hint">
-                  <span class="mouse">Drag horizontally to switch</span>
-                  <span class="touch">Swipe to switch</span>
-                </div>
-              </div>
-              <Technology skills={tape.skills} />
-              <section
-                class="work"
-                id={id + "-work"}
-                tabindex="-1"
-                aria-labelledby={id + "-title"}
-              >
-                <div class="row">
-                  <h3 class="work-title" id={id + "-title"}>
-                    Selected projects
-                  </h3>
-                </div>
-                <div class="projects">
-                  {entries.map((project) => (
-                    <Project project={project} />
-                  ))}
-                </div>
+                <Technology skills={tape.skills} />
+                <section
+                  class="work"
+                  id={id + "-work"}
+                  tabindex="-1"
+                  aria-labelledby={id + "-title"}
+                >
+                  <div class="row">
+                    <h3 class="work-title" id={id + "-title"}>
+                      Selected projects
+                    </h3>
+                  </div>
+                  <div class="projects">
+                    {entries.map((project) => (
+                      <Project project={project} />
+                    ))}
+                  </div>
+                </section>
               </section>
-            </section>
-          );
-        })}
-      </section>
-      <Experience />
-    </main>
-    <footer class="wrap" id="links" tabindex="-1">
-      <Links />
-      <span>© {new Date().getFullYear()} Jakub Zeman</span>
-      <a href="#portfolio">Back to top</a>
-    </footer>
+            );
+          })}
+        </section>
+        <Experience />
+      </main>
+      <footer class="wrap" id="links" tabindex="-1">
+        <Links />
+        <span>© {new Date().getFullYear()} Jakub Zeman</span>
+        <a href="#portfolio">Back to top</a>
+      </footer>
+    </div>
     <script src="../deck.ts"></script>
   </body>
 </html>
