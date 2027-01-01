@@ -319,7 +319,10 @@ test("education and leadership prioritise the essentials on mobile", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#education");
   const chapter = page.locator("#education");
-  await expect(chapter.getByText("University of Galway")).toBeVisible();
+  for (const name of ["University of Galway", "CompSoc"]) {
+    const heading = page.getByRole("heading", { name, exact: true });
+    await expect(heading.locator("img")).toBeVisible();
+  }
   await expect(chapter.locator("details")).toHaveCount(0);
   await expect(
     chapter.getByText("Class representative", { exact: true }),
