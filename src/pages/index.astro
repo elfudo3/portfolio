@@ -31,8 +31,17 @@ const projects = (await getCollection("projects")).sort(
       name="description"
       content="Explore Jakub Zeman’s software projects, home network, data science experiments and cybersecurity challenges. Four tapes, one portfolio."
     />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    {Astro.site && <link rel="canonical" href={Astro.site.href} />}
+    <link
+      rel="icon"
+      href={import.meta.env.BASE_URL + "favicon.svg"}
+      type="image/svg+xml"
+    />
+    {Astro.site && (
+      <link
+        rel="canonical"
+        href={new URL(import.meta.env.BASE_URL, Astro.site).href}
+      />
+    )}
     <title>elfudo — Jakub Zeman</title>
   </head>
   <body>

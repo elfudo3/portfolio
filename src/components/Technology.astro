@@ -16,7 +16,7 @@ const scroll = names.length >= 6;
             {names.map((name) => (
               <img
                 loading="lazy"
-                src={"/marks/" + marks[name] + ".svg"}
+                src={import.meta.env.BASE_URL + "marks/" + marks[name] + ".svg"}
                 alt={copy ? "" : name}
                 title={name}
                 width="42"

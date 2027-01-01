@@ -15,7 +15,12 @@ import { marks, stack } from "../stack";
                 <li>
                   {marks[skill] && (
                     <img
-                      src={"/marks/" + marks[skill] + ".svg"}
+                      src={
+                        import.meta.env.BASE_URL +
+                        "marks/" +
+                        marks[skill] +
+                        ".svg"
+                      }
                       loading="lazy"
                       width="23"
                       height="23"
