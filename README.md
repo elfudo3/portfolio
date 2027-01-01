@@ -1,8 +1,12 @@
 # elfudo · Interactive workstation
 
-Pick a labelled cassette or search from the CRT. Click the monitor for a close-up. The notebook holds experience and education, the card opens contact links and the lamp switches the lighting. Sound starts off. Press Escape to cancel or return to the desk.
+The first visit in a tab opens on Jakub’s CRT and pulls back to reveal the desk. Click, tap or press a key to skip the introduction. Reduced motion and direct links skip it automatically.
 
-Try `linux`, `poca`, `ctf`, `whoami`, `help`, `ls`, `projects`, `neofetch` or `clear`. Up recalls commands, Down enters results and Tab completes a unique name. Search stays in this tab and never invokes a shell.
+Select a cassette to explore its projects. Use **Eject · Desk** or Escape to return it before choosing another one. **My background** opens experience, education and leadership. The business card opens contact links. The lamp switches lighting, and sound starts off.
+
+Click the monitor or start typing to search. Try `linux`, press Enter, use Down to highlight a project and press Enter again. The CRT identifies the matching tape. Click the highlighted cassette or press Enter to load it. Choosing a different cassette or pressing Escape clears the suggestion.
+
+Try `poca`, `ctf`, `whoami`, `help`, `ls`, `projects`, `neofetch` or `clear`. Up recalls commands and Tab completes a unique name. Search stays in this tab and never invokes a shell.
 
 - Open `?view=text` for the lightweight, scrollable version. Without JavaScript, the static portfolio remains accessible.
 - Share a tape with `#software`, `#network`, `#data` or `#security`. Use `#project-terminal-trainer` for a project.
