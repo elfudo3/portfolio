@@ -1,10 +1,6 @@
 #studio {
   min-height: 100svh;
   display: grid;
-  grid-template-rows: auto 1fr auto auto;
-  background: #101b1e;
-  padding: 20px 4vw;
-  gap: 14px;
 }
 .studio-bar,
 .studio-bar > div,
@@ -225,6 +221,10 @@
 #studio[data-ready]:not(.compact) .targets > * {
   position: absolute;
   transform: translate(-50%, -50%);
+  left: var(--hit-left);
+  top: var(--hit-top);
+  width: var(--hit-width);
+  height: var(--hit-height);
   pointer-events: auto;
   background: none;
   color: transparent;
@@ -290,12 +290,17 @@
   align-items: end;
 }
 #studio.compact .targets {
-  gap: 6px;
-  margin-bottom: 8px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 7px;
+  width: min(100%, 480px);
+  margin-bottom: 0;
 }
 #studio.compact .targets > * {
   font: 13px var(--mono);
-  padding: 11px 9px;
+  padding: 12px 2px;
+  grid-column: span 2;
+  text-align: center;
   background: #0d161aeb;
   border: 1px solid #ffffff44;
 }
@@ -303,8 +308,9 @@
   color: var(--mint);
 }
 #studio.compact .stage canvas {
-  height: 74%;
-  top: 6%;
+  height: 59%;
+  top: 10%;
+  mask-image: linear-gradient(transparent, #000 14%, #000 85%, transparent);
 }
 #studio.compact .targets > [data-object="screen"] {
   order: 4;
@@ -336,5 +342,161 @@
   }
   #studio .console input {
     font-size: 15px;
+  }
+}
+#studio.compact .targets > [data-object]:has(b) {
+  grid-column: span 3;
+}
+[data-object="software"] {
+  --tint: #7defc0;
+}
+[data-object="network"] {
+  --tint: #6ec5ff;
+}
+[data-object="data"] {
+  --tint: #ffbc49;
+}
+[data-object="security"] {
+  --tint: #ff7560;
+}
+#studio.compact .targets b {
+  color: var(--tint);
+}
+#studio[data-fallback] [data-object="lamp"] {
+  display: none;
+}
+#studio[data-fallback] .stage:before {
+  content: "Choose a tape or search below";
+  font: 26px var(--display);
+}
+#studio .console input {
+  font-size: 16px;
+}
+#studio .studio-bar {
+  text-shadow: 0 1px 5px #000;
+}
+#studio.compact .studio-foot {
+  background: transparent;
+}
+[data-reading="book"] {
+  --bg: #f4ead4;
+  --accent: #8d3414;
+  --ink: #221d19;
+  --muted: #514735;
+  --line: #beab91;
+  background: var(--bg);
+  color: var(--ink);
+}
+[data-reading="book"] .terminal,
+[data-reading="book"] #about {
+  display: none;
+}
+[data-reading="book"] #eject {
+  color: white;
+}
+[data-reading="book"] #archive {
+  background: repeating-linear-gradient(
+    transparent 0 31px,
+    #7444130e 31px 32px
+  );
+  border-left: solid clamp(9px, 3vw, 52px) #b3431f;
+}
+[data-reading="book"] #archive h2 {
+  color: #8d3414;
+}
+[data-reading="card"] footer {
+  border-top: 12px solid #e9622d;
+  box-shadow: 0 18px 80px #0008;
+}
+[data-reading="card"] footer span {
+  color: #15242b;
+}
+[data-reading="card"] footer .links {
+  justify-content: center;
+  gap: 32px;
+}
+[data-reading="card"] footer .links span {
+  display: inline;
+}
+[data-reading="card"] footer:before {
+  content: "Jakub Zeman";
+  font: clamp(34px, 6vw, 58px) var(--display);
+}
+[data-reading="tape"] .collection {
+  padding-top: 22px;
+  border: 0;
+}
+[data-reading="tape"] .section-title {
+  margin-bottom: 18px;
+}
+[data-reading="tape"] .hero {
+  padding-block: 30px;
+}
+[data-reading="tape"] .copy h3 {
+  font-size: clamp(32px, 5.6vw, 76px);
+}
+[data-reading="tape"] #security .copy h3 {
+  font-size: clamp(22px, 5vw, 70px);
+}
+[data-reading="tape"] .art {
+  max-width: 470px;
+}
+[data-reading="tape"] #software,
+[data-reading="tape"][data-theme="software"] {
+  --accent: #7defc0;
+}
+[data-reading="tape"] #data,
+[data-reading="tape"][data-theme="data"] {
+  --accent: #ffbc49;
+}
+[data-reading="tape"] #network,
+[data-reading="tape"][data-theme="network"] {
+  --accent: #6ec5ff;
+}
+[data-reading="tape"] #security,
+[data-reading="tape"][data-theme="security"] {
+  --accent: #ff7560;
+}
+[data-reading="tape"] #software .art img {
+  filter: hue-rotate(119deg);
+}
+[data-reading="tape"] #data .art img {
+  filter: hue-rotate(138deg);
+}
+[data-reading="tape"] #network .art img {
+  filter: hue-rotate(19deg);
+}
+[data-reading="tape"] .project:target {
+  border-color: var(--accent);
+}
+[data-reading="tape"] #archive {
+  background: radial-gradient(
+    ellipse at top,
+    color-mix(in srgb, var(--accent) 8%, transparent),
+    transparent 65%
+  );
+}
+@media (max-height: 700px) and (min-width: 760px) {
+  #studio {
+    padding-block: 10px;
+    gap: 5px;
+  }
+  #studio .studio-foot {
+    font-size: 10px;
+  }
+  #studio .console label {
+    padding-block: 4px;
+  }
+}
+@media (max-width: 500px) {
+  #studio .studio-foot {
+    font-size: 10px;
+  }
+  #studio .targets > * {
+    min-height: 44px;
+  }
+  #studio.compact .stage canvas {
+    height: 56%;
+    top: 12%;
   }
 }

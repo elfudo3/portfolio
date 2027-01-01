@@ -126,7 +126,7 @@ export async function mount(
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    const mobile = w < 760 || w / h < 1.38;
+    const mobile = w < 760 || w / studio.clientHeight < 1.16;
     studio.classList.toggle("compact", mobile);
     const t = anim ? Math.min(1, (performance.now() - anim.start) / 1200) : 0;
     deck.update(anim?.index, t, motion() ? hover : "");
@@ -139,7 +139,7 @@ export async function mount(
       anim = undefined;
     }
     const span = T.MathUtils.lerp(
-      mobile ? Math.max(0.79, (0.76 * h) / w) : Math.max(0.86, (1.58 * h) / w),
+      mobile ? Math.max(0.79, (0.61 * h) / w) : Math.max(0.86, (1.58 * h) / w),
       Math.max(0.41, (0.5 * h) / w),
       progress,
     );
@@ -168,11 +168,18 @@ export async function mount(
   }
   new ResizeObserver(resize).observe(canvas);
   document.addEventListener("visibilitychange", invalidate);
-  document.addEventListener("motionchange", invalidate);
+  document.addEventListener("motionchange", () => {
+    if (!motion()) cancel();
+    invalidate();
+  });
   canvas.addEventListener("webglcontextlost", () => {
     delete studio.dataset.ready;
     studio.dataset.fallback = "true";
   });
+  studio.classList.toggle(
+    "compact",
+    innerWidth < 760 || innerWidth / innerHeight < 1.16,
+  );
   studio.dataset.ready = "true";
   resize();
   return {
@@ -184,6 +191,7 @@ export async function mount(
       cancel();
       progress = 0;
       zoom = false;
+      studio.classList.remove("zoom");
       crt.avatar.sync();
       resize();
     },

@@ -46,6 +46,7 @@ export function boot() {
     else body.dataset.reading = mode;
     studio.hidden = !desk;
     archive.hidden = desk;
+    document.dispatchEvent(new Event("viewchange"));
     eject.hidden = desk;
     eject.textContent = mode === "tape" ? "Eject · Desk" : "Back to desk";
     scene?.sync();
@@ -167,14 +168,20 @@ export function boot() {
       term.input.focus();
   });
   term.input.addEventListener("blur", () => scene?.focus(false));
+  let loading = false;
+  function loadScene() {
+    if (loading || studio.hidden) return;
+    loading = true;
+    void import("./scene")
+      .then((m) => m.mount(studio, term.input, term.status))
+      .then((s) => {
+        scene = s;
+        s.sync();
+      })
+      .catch(() => {
+        studio.dataset.fallback = "true";
+      });
+  }
+  document.addEventListener("viewchange", loadScene);
   route();
-  void import("./scene")
-    .then((m) => m.mount(studio, term.input, term.status))
-    .then((s) => {
-      scene = s;
-      s.sync();
-    })
-    .catch(() => {
-      studio.dataset.fallback = "true";
-    });
 }

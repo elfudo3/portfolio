@@ -364,3 +364,81 @@ test("workstation keyboard search opens a project and Escape returns to the desk
   await page.keyboard.press("Escape");
   await expect(input).toBeVisible();
 });
+test("desk resizes to touch targets, opens notebook and contact, and supports history", async ({
+  page,
+  browserName,
+}) => {
+  await page.goto("/");
+  const studio = page.locator("#studio");
+  await expect(studio).toHaveAttribute(
+    browserName === "chromium" ? "data-ready" : "data-base",
+    /.+/,
+  );
+  for (const width of [390, 320, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(page.getByRole("searchbox")).toBeInViewport();
+    await expect(page.locator('[data-object="software"]')).toBeInViewport();
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
+  await page.locator('[data-object="experience"]').click();
+  await expect(page.locator("#education")).toBeVisible();
+  await page.locator("#eject").click();
+  await page.locator('[data-object="links"]').click();
+  await expect(page.getByRole("link", { name: "LinkedIn" })).toBeVisible();
+  await page.goBack();
+  await expect(studio).toBeVisible();
+});
+test("terminal autocompletes, recalls history and treats markup as text", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const field = page.getByRole("searchbox");
+  await field.fill("wh");
+  await field.press("Tab");
+  await expect(field).toHaveValue("whoami");
+  await field.press("Enter");
+  await expect(page.locator("#feedback")).toContainText("Fidelity");
+  await field.press("ArrowUp");
+  await expect(field).toHaveValue("whoami");
+  await field.fill("<img src=x onerror=alert()>");
+  await field.press("Enter");
+  await expect(page.locator("#feedback")).toContainText("No match");
+  await expect(page.locator("#studio img")).toHaveCount(0);
+  await field.fill("poca");
+  await field.press("Enter");
+  await expect(page.locator("#project-poca details")).toHaveAttribute(
+    "open",
+    "",
+  );
+  await page.reload();
+  await expect(page.locator("#project-poca details")).toBeVisible();
+});
+test("desk works without the model and text view skips the 3D download", async ({
+  page,
+}) => {
+  let requested = false;
+  await page.route("**/*.glb", (r) => {
+    requested = true;
+    return r.abort();
+  });
+  await page.goto("/?view=text");
+  await expect(page.locator("#about")).toBeVisible();
+  expect(requested).toBe(false);
+  await page.getByRole("link", { name: "Desk view" }).click();
+  await expect(page.locator("#studio")).toBeVisible();
+  await page.locator('[data-object="data"]').click();
+  await expect(page.locator("#data")).toBeVisible();
+});
+test("workstation has accessible controls", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium");
+  await page.goto("/");
+  await expect(page.locator("#studio")).toHaveAttribute("data-ready", "true");
+  const result = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(
+    result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
+  ).toEqual([]);
+});

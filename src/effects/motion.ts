@@ -33,7 +33,10 @@ function resize() {
   worker?.postMessage({ width: innerWidth, height: innerHeight });
 }
 function syncField() {
-  const enabled = document.body.dataset.motion === "on";
+  const enabled =
+    document.body.dataset.motion === "on" &&
+    !document.getElementById("archive")!.hidden &&
+    document.body.dataset.reading !== "book";
   field.hidden = !enabled || !ready;
   if (enabled && !worker && field.transferControlToOffscreen) {
     try {
@@ -60,6 +63,7 @@ function syncField() {
 }
 window.addEventListener("resize", resize);
 document.addEventListener("visibilitychange", syncField);
+document.addEventListener("viewchange", syncField);
 document.addEventListener("motionchange", syncField);
 window.addEventListener(
   "pointermove",

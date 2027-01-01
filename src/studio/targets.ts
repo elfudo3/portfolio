@@ -18,10 +18,10 @@ export function controls(studio: HTMLElement) {
     for (const node of nodes) {
       const [x, y, z, w, h] = positions[node.dataset.object!];
       const p = new T.Vector3(x, y, z).project(camera);
-      node.style.left = ((1 + p.x) * width) / 2 + "px";
-      node.style.top = ((1 - p.y) * height) / 2 + "px";
-      node.style.width = w * scale + "px";
-      node.style.height = h * scale * 0.96 + "px";
+      node.style.setProperty("--hit-left", ((1 + p.x) * width) / 2 + "px");
+      node.style.setProperty("--hit-top", ((1 - p.y) * height) / 2 + "px");
+      node.style.setProperty("--hit-width", w * scale + "px");
+      node.style.setProperty("--hit-height", h * scale * 0.96 + "px");
     }
   };
 }
