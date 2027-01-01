@@ -1,5 +1,13 @@
 import { tapeDrag, type Carry } from "./drag";
-import { cameraFrame, INTRO_MS, TAPE_MS, playback, ramp } from "./timing";
+import {
+  cameraFrame,
+  introFrame,
+  INTRO_MS,
+  PULLBACK_MS,
+  TAPE_MS,
+  playback,
+  ramp,
+} from "./timing";
 import { cassettes } from "./cassettes";
 import { controls } from "./targets";
 import { room } from "./room";
@@ -206,7 +214,7 @@ export async function mount(
         transition = undefined;
         delete studio.dataset.sequence;
         ended.finish();
-      } else request(intro === undefined || intro >= 6750);
+      } else request(intro === undefined || intro >= PULLBACK_MS - 50);
     }
     if (!roomDirty && dirty) {
       crt.draw(intro);
@@ -324,7 +332,7 @@ export async function mount(
     intro() {
       void animate("intro", INTRO_MS, (ms) => {
         intro = ms < INTRO_MS ? ms : undefined;
-        progress = 1 - ramp(ms, 6800, 2800);
+        progress = introFrame(ms).zoom;
         dirty = true;
       });
     },

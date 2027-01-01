@@ -45,16 +45,15 @@ export async function computer(
       c.globalAlpha = opening.face;
       avatar.draw(c, 348, 8, 328);
       c.globalAlpha = 1;
-      c.font = "bold 44px monospace";
+      c.font = "bold 54px monospace";
+      c.textAlign = "left";
       const lines = opening.text.split("\n");
-      lines.forEach((line, i) =>
-        c.fillText(
-          line + (i === lines.length - 1 && opening.face === 1 ? "_" : ""),
-          512,
-          352 + 64 * i,
-          930,
-        ),
-      );
+      lines.forEach((line, i) => {
+        const y = 425 + 66 * i;
+        c.fillText(line, 112, y);
+        if (i === lines.length - 1 && opening.cursor)
+          c.fillRect(115 + c.measureText(line).width, y - 42, 28, 48);
+      });
       c.fillStyle = "rgba(0,0,0," + (1 - opening.power) + ")";
       c.fillRect(0, 0, 1024, 848);
     } else if (studio.classList.contains("zoom")) {

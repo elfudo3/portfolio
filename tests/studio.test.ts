@@ -40,7 +40,14 @@ it("suggests the right project after one typo", () => {
 import { introFrame, cameraFrame, playback } from "../src/studio/timing";
 it("opens on the glass, types then reveals the desk", () => {
   expect(introFrame(0).zoom).toBe(1);
-  expect(introFrame(3500).text).toContain("Jakub");
+  expect(introFrame(1100).text).toBe("");
+  expect(introFrame(2700).text.trim()).toBe("elfudo online.");
+  expect(introFrame(3250).text.trim()).toBe("elfudo online.");
+  expect(introFrame(4500).text).toMatch(/Welcome to/);
+  expect(introFrame(5900).text).toBe(
+    "elfudo online.\n\nWelcome to my portfolio.",
+  );
+  expect(introFrame(6700).text).toBe(introFrame(5900).text);
   expect(introFrame(6800).zoom).toBe(1);
   expect(introFrame(8200).zoom).toBeCloseTo(0.5);
   expect(introFrame(9600).zoom).toBe(0);
