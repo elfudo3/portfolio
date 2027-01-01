@@ -1,3 +1,5 @@
+import { cassettes } from "./cassettes";
+import { controls } from "./targets";
 import { room } from "./room";
 import * as T from "three";
 import type { Stage } from "./app";
@@ -71,6 +73,34 @@ export async function mount(
   key.shadow.radius = 4;
   add(scene, new T.DirectionalLight(0x88e8ff, 1.1), -1, 1, -1);
   const switchLamp = room(scene);
+  const deck = cassettes(scene);
+  const align = controls(studio);
+  const motion = () => document.body.dataset.motion === "on";
+  let anim: { start: number; index: number; done: () => void } | undefined;
+  let hover = "",
+    progress = 0,
+    offset = 0;
+  function cancel() {
+    anim?.done();
+    anim = undefined;
+    deck.update();
+    renderer.shadowMap.needsUpdate = true;
+  }
+  for (const button of studio.querySelectorAll<HTMLElement>("[data-object]")) {
+    button.onpointerenter = () => {
+      hover = button.dataset.object!;
+      request();
+    };
+    button.onpointerleave = () => {
+      hover = "";
+      request();
+    };
+  }
+  canvas.parentElement!.onpointermove = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    offset = ((e.clientX - rect.left) / rect.width - 0.5) * 0.084;
+    request();
+  };
   let frame = 0,
     zoom = false,
     lit = true,
@@ -96,21 +126,40 @@ export async function mount(
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    const span = zoom
-      ? Math.max(0.44, (0.55 * h) / w)
-      : Math.max(0.82, (1.54 * h) / w);
+    const mobile = w < 760 || w / h < 1.38;
+    studio.classList.toggle("compact", mobile);
+    const t = anim ? Math.min(1, (performance.now() - anim.start) / 1200) : 0;
+    deck.update(anim?.index, t, motion() ? hover : "");
+    const target = anim ? T.MathUtils.smoothstep(t, 0.68, 1) : Number(zoom);
+    progress =
+      motion() && !anim ? T.MathUtils.lerp(progress, target, 0.22) : target;
+    if (Math.abs(progress - target) > 0.002 || anim) request();
+    if (anim && t === 1) {
+      anim.done();
+      anim = undefined;
+    }
+    const span = T.MathUtils.lerp(
+      mobile ? Math.max(0.79, (0.76 * h) / w) : Math.max(0.86, (1.58 * h) / w),
+      Math.max(0.41, (0.5 * h) / w),
+      progress,
+    );
     camera.top = span / 2;
     camera.bottom = -span / 2;
     camera.right = (span * w) / h / 2;
     camera.left = -camera.right;
-    camera.position.set(zoom ? 0 : 0.18, zoom ? 0.42 : 1.04, 2.6);
-    camera.lookAt(0, zoom ? 0.38 : 0.255, 0.04);
+    camera.position.set(
+      (0.16 + (motion() ? offset : 0)) * (1 - progress),
+      1.04 - 0.62 * progress,
+      2.6,
+    );
+    camera.lookAt(0, 0.255 + progress * 0.125, 0.04);
     camera.updateProjectionMatrix();
     if (dirty) {
       crt.draw();
       dirty = false;
     }
     renderer.render(scene, camera);
+    if (!mobile) align(camera, w, h);
   }
   function resize() {
     if (studio.hidden) return;
@@ -132,6 +181,8 @@ export async function mount(
       invalidate();
     },
     sync() {
+      cancel();
+      progress = 0;
       zoom = false;
       crt.avatar.sync();
       resize();
@@ -144,12 +195,20 @@ export async function mount(
       request();
     },
     focus(value) {
+      if (!value) cancel();
       zoom = value;
+      studio.classList.toggle("zoom", value);
       request();
     },
-    async play() {
-      zoom = true;
-      request();
+    async play(index) {
+      cancel();
+      zoom = false;
+      studio.classList.remove("zoom");
+      if (!motion() || studio.classList.contains("compact")) return;
+      return new Promise<void>((done) => {
+        anim = { start: performance.now(), index, done };
+        request();
+      });
     },
   };
 }

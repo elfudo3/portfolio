@@ -188,3 +188,153 @@
     max-width: 72%;
   }
 }
+#studio {
+  position: relative;
+  isolation: isolate;
+  grid-template-rows: auto minmax(390px, 1fr) auto auto;
+  gap: 12px;
+  padding: 24px 3.6vw;
+  background: #14282a;
+}
+#studio .stage {
+  position: static;
+}
+#studio .stage canvas {
+  z-index: -2;
+}
+#studio:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background:
+    linear-gradient(#041112e8, transparent 23%, transparent 73%, #080e10f7),
+    radial-gradient(
+      ellipse at center,
+      transparent 35%,
+      #04171c66 85%,
+      #051316ce
+    );
+}
+#studio[data-ready]:not(.compact) .targets {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+#studio[data-ready]:not(.compact) .targets > * {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  background: none;
+  color: transparent;
+  padding: 0;
+  outline-offset: 3px;
+}
+#studio[data-ready]:not(.compact) .targets > *:is(:hover, :focus-visible) {
+  outline: 2px solid #fff4d6;
+  box-shadow: 0 0 23px #fff3a433;
+}
+#studio[data-ready]:not(.compact) .targets > [data-object="links"],
+#studio[data-ready]:not(.compact) .targets > [data-object="experience"] {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  white-space: nowrap;
+  font: 14px var(--mono);
+  color: #fff3d3;
+  text-shadow: 0 2px 6px black;
+}
+#studio[data-ready]:not(.compact) .targets > [data-object="experience"]::before,
+#studio[data-ready]:not(.compact) .targets > [data-object="links"]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 100%;
+  margin: 0 7px 5px 0;
+  background: #ffb75a;
+  box-shadow: 0 0 6px #ff7521;
+}
+#studio .studio-bar,
+#studio .console,
+#studio .studio-foot {
+  position: relative;
+  z-index: 2;
+}
+#studio .studio-bar > div > * {
+  padding: 10px 0;
+}
+#studio .studio-bar > div > a {
+  border: 1px solid #fff6;
+  padding: 8px 16px;
+  border-radius: 6px;
+}
+#studio .studio-bar > div > *:hover,
+#studio .studio-foot a:hover {
+  color: var(--mint);
+}
+#studio .console label {
+  background: #0b1616ed;
+  box-shadow: 0 9px 22px #0005;
+}
+#studio .studio-foot {
+  color: #e2e8de;
+}
+#studio .studio-bar h1 {
+  gap: 14px;
+}
+#studio.zoom .targets {
+  visibility: hidden;
+}
+#studio.compact .stage {
+  align-items: end;
+}
+#studio.compact .targets {
+  gap: 6px;
+  margin-bottom: 8px;
+}
+#studio.compact .targets > * {
+  font: 13px var(--mono);
+  padding: 11px 9px;
+  background: #0d161aeb;
+  border: 1px solid #ffffff44;
+}
+#studio.compact .targets b {
+  color: var(--mint);
+}
+#studio.compact .stage canvas {
+  height: 74%;
+  top: 6%;
+}
+#studio.compact .targets > [data-object="screen"] {
+  order: 4;
+}
+#studio.compact .targets > [data-object="lamp"] {
+  display: none;
+}
+#studio.compact .studio-bar {
+  justify-content: center;
+}
+#studio.compact .studio-foot {
+  background: #14282a;
+}
+#studio.compact {
+  background: #14282a;
+}
+@media (max-width: 760px) {
+  #studio {
+    padding: 12px 4vw;
+  }
+  #studio .stage {
+    min-height: 320px;
+  }
+  #studio .studio-bar {
+    gap: 4px;
+  }
+  #studio .console label {
+    padding: 6px;
+  }
+  #studio .console input {
+    font-size: 15px;
+  }
+}
