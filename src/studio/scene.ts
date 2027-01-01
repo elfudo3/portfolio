@@ -71,7 +71,7 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
   key.shadow.bias = -0.00015;
   key.shadow.radius = 4;
   add(scene, new T.DirectionalLight(0x88e8ff, 1.1), -1, 1, -1);
-  const switchLamp = room(scene);
+
   const deck = cassettes(scene);
   const align = controls(studio);
   const motion = () => document.body.dataset.motion === "on";
@@ -163,6 +163,7 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
     request(false);
   }
   const crt = await computer(scene, studio, invalidate);
+  const switchLamp = room(scene, () => request());
   function render() {
     frame = 0;
     if (studio.hidden || document.hidden) return;

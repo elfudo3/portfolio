@@ -1,3 +1,4 @@
+import compsoc from "../assets/logos/compsoc.png?url";
 import * as T from "three";
 import {
   add,
@@ -76,7 +77,7 @@ function lamp(scene: T.Scene) {
     light.visible = flare.visible = on;
   };
 }
-function accessories(scene: T.Scene) {
+function accessories(scene: T.Scene, refresh: () => void) {
   const book = add(scene, new T.Group(), 0.46, 0.089, 0.129);
   book.rotation.order = "YXZ";
   book.rotation.y = -0.19;
@@ -91,13 +92,20 @@ function accessories(scene: T.Scene) {
       c.fillStyle = "#ffedd0";
       c.fillRect(0, 0, 512, 206);
       c.fillStyle = ink;
-      c.font = "bold 80px sans-serif";
-      c.fillText("FIELD", 18, 81);
-      c.fillText("NOTES", 18, 166);
-      c.fillStyle = cream;
+      c.font = "900 73px sans-serif";
+      c.fillText("MY", 20, 84);
+      c.font = "900 59px sans-serif";
+      c.fillText("BACKGROUND", 20, 163, 472);
+      c.fillStyle = "#fff6e2";
+      c.font = "bold 44px sans-serif";
+      for (const [i, title] of [
+        "Experience",
+        "Education",
+        "Leadership",
+      ].entries())
+        c.fillText(title, 18, 267 + 53 * i);
       c.font = "bold 38px monospace";
-      c.fillText("J. ZEMAN", 12, 484);
-      for (let i = 0; i < 5; i++) c.fillRect(12, 265 + i * 20, 112, 9);
+      c.fillText("J. ZEMAN", 18, 484);
     }),
     0.145,
     0.19,
@@ -136,7 +144,26 @@ function accessories(scene: T.Scene) {
     0.058,
     0,
   );
-  print(cup, label(">_", cream, "#147bac"), 0.065, 0.044, 0, 0.062, 0.054);
+  // The left 500 × 500 pixels of the 1000 × 500 wordmark hold the emblem.
+  // Match the arc length to the decal height and follow the mug taper.
+  const logo = new T.TextureLoader().load(compsoc, refresh);
+  logo.colorSpace = T.SRGBColorSpace;
+  logo.repeat.set(0.5, 1);
+  logo.anisotropy = 4;
+  add(
+    cup,
+    new T.Mesh(
+      new T.CylinderGeometry(0.05335, 0.0481, 0.076, 40, 1, true, -0.73, 1.5),
+      new T.MeshBasicMaterial({
+        map: logo,
+        transparent: true,
+        depthWrite: false,
+      }),
+    ),
+    0,
+    0.062,
+    0,
+  );
 }
 function poster(scene: T.Scene) {
   const poster = paint(512, 680, (c) => {
@@ -175,9 +202,9 @@ function poster(scene: T.Scene) {
   box(scene, ink, 0.4, 0.52, 0.025, -0.56, 0.458, -0.56);
   print(scene, poster, 0.38, 0.5, -0.56, 0.458, -0.546);
 }
-export function room(scene: T.Scene) {
+export function room(scene: T.Scene, refresh: () => void) {
   poster(scene);
-  accessories(scene);
+  accessories(scene, refresh);
   box(scene, "#193639", 1.17, 0.007, 0.5, -0.027, 0, 0.194, 0.008);
   box(scene, "#362a23", 5, 0.039, 0.043, 0, 0.02, -0.56);
   for (let i = -9; i <= 9; i++)
