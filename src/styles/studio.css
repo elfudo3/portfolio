@@ -237,14 +237,11 @@
 #studio.compact .targets > * {
   font: 13px var(--mono);
   padding: 12px 2px;
-  grid-column: span 2;
   text-align: center;
   background: #0d161aeb;
   border: 1px solid #ffffff44;
 }
-#studio.compact .targets b {
-  color: var(--mint);
-}
+
 #studio.compact .stage canvas {
   height: 59%;
   top: 10%;
@@ -259,9 +256,7 @@
 #studio.compact .studio-bar {
   justify-content: center;
 }
-#studio.compact .studio-foot {
-  background: #14282a;
-}
+
 #studio.compact {
   background: #14282a;
 }
@@ -276,9 +271,7 @@
     gap: 4px 18px;
   }
 }
-#studio.compact .targets > [data-object]:has(b) {
-  grid-column: span 3;
-}
+
 [data-object="software"] {
   --tint: #7defc0;
 }
@@ -485,7 +478,7 @@
   pointer-events: none;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: 4%;
+  gap: 2%;
 
   font: clamp(16px, 1.35vw, 22px)/1.4 var(--mono);
   text-shadow: 0 0 8px #78ffba52;
@@ -503,7 +496,7 @@
 }
 .console .prompt {
   align-self: start;
-  margin: 35% 4% 0;
+  margin: 30% 4% 0;
   gap: 8px;
   display: flex;
   color: #afffdb;
@@ -677,4 +670,35 @@
   background: transparent;
   color: transparent;
   border: 0;
+}
+
+#studio[data-ready]:not(.compact)
+  .targets
+  > [data-object="screen"]:focus-visible {
+  background: transparent;
+  color: transparent;
+  outline: 2px solid #fff4d6;
+  outline-offset: 3px;
+}
+#studio:not([data-ready]):not([data-fallback]) .targets {
+  visibility: hidden;
+}
+#studio:not([data-ready]):not([data-fallback]) .stage:before {
+  content: "Starting workstation…";
+  font: 16px var(--mono);
+  color: var(--mint);
+}
+#studio[data-fallback] .console {
+  transition: none;
+}
+#studio.compact .matches button {
+  min-height: 36px;
+}
+@media (max-width: 500px) {
+  #studio.compact .console .prompt {
+    margin-top: 27%;
+  }
+  #studio.compact #feedback {
+    margin-bottom: 1%;
+  }
 }

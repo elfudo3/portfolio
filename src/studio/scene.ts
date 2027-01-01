@@ -120,18 +120,11 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
 
     studio.classList.toggle("zoom", value);
     const start = progress;
-    void animate(
-      "camera",
-      Math.max(1, duration * Math.abs(Number(value) - start)),
-      (ms) => {
-        progress = cameraFrame(
-          start,
-          Number(value),
-          ms,
-          Math.max(1, duration * Math.abs(Number(value) - start)),
-        );
-      },
-    );
+    const end = Number(value);
+    const time = Math.max(1, duration * Math.abs(end - start));
+    void animate("camera", time, (ms) => {
+      progress = cameraFrame(start, end, ms, time);
+    });
   }
   for (const button of studio.querySelectorAll<HTMLElement>("[data-object]")) {
     button.onpointerenter = () => {
@@ -155,7 +148,7 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
     dirty = true;
   function request(full = true) {
     roomDirty ||= full;
-    if (!frame && !document.hidden && !studio.hidden)
+    if (studio.dataset.ready && !frame && !document.hidden && !studio.hidden)
       frame = requestAnimationFrame(render);
   }
   function invalidate() {
@@ -166,7 +159,7 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
   const switchLamp = room(scene, () => request());
   function render() {
     frame = 0;
-    if (studio.hidden || document.hidden) return;
+    if (!studio.dataset.ready || studio.hidden || document.hidden) return;
     if (transition) {
       const ms = Math.min(
         transition.duration,

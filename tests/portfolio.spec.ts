@@ -561,3 +561,27 @@ test("first keystroke interrupts the intro and it stays skipped on reload", asyn
     "intro",
   );
 });
+test("mobile CRT accepts direct typing and returns to a touch-size tape rack", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(page.locator("#studio")).toHaveAttribute("data-ready", "true");
+  await page.getByRole("button", { name: "Focus terminal" }).click();
+  const field = page.getByRole("searchbox");
+  await expect(field).toBeFocused();
+  await field.fill("Linux");
+  await field.press("Enter");
+  await expect(page.getByRole("button", { name: /BashBook/ })).toBeInViewport();
+  await page.getByRole("button", { name: /BashBook/ }).click();
+  const tape = page.locator('[data-object="software"]');
+  await expect(tape).toBeFocused();
+  expect((await tape.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await tape.click();
+  await expect(page.locator("#project-bashbook details")).toHaveAttribute(
+    "open",
+    "",
+  );
+});

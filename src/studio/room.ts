@@ -144,11 +144,12 @@ function accessories(scene: T.Scene, refresh: () => void) {
     0.058,
     0,
   );
-  // The left 500 × 500 pixels of the 1000 × 500 wordmark hold the emblem.
+  // Sample a square around the emblem, stopping before the first letter.
   // Match the arc length to the decal height and follow the mug taper.
   const logo = new T.TextureLoader().load(compsoc, refresh);
   logo.colorSpace = T.SRGBColorSpace;
-  logo.repeat.set(0.5, 1);
+  logo.offset.set(0.04, 0.08);
+  logo.repeat.set(0.42, 0.84);
   logo.anisotropy = 4;
   add(
     cup,
