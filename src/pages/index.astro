@@ -47,6 +47,26 @@ const projects = (await getCollection("projects")).sort(
   <body>
     <Studio />
     <div id="archive">
+      <nav class="reading-bar" aria-label="Desk controls" hidden>
+        <div class="wrap">
+          <div class="playing mono">
+            <span aria-hidden="true" class="levels">
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+              <i></i>
+            </span>
+            <span class="reading-title"></span>
+            <span class="dash"></span>
+            <span class="serial"></span>
+          </div>
+          <a id="eject" href="#portfolio">
+            <span class="key-icon" aria-hidden="true"></span>
+            <span class="key-label"></span>
+          </a>
+        </div>
+      </nav>
       <a hidden id="desk-return" href="?">
         Desk view
       </a>

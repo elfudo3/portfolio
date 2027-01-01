@@ -1,4 +1,4 @@
-import { disciplines } from "../disciplines";
+import { disciplines, tapes } from "../disciplines";
 import { terminal } from "./terminal";
 export interface Stage {
   react: (action: "typing" | "enter" | "idle") => void;
@@ -11,7 +11,11 @@ export interface Stage {
 export function boot() {
   const studio = document.getElementById("studio")!;
   const archive = document.getElementById("archive")!;
+  const bar = archive.querySelector<HTMLElement>(".reading-bar")!;
   const eject = document.getElementById("eject")!;
+  const keyLabel = eject.querySelector(".key-label")!;
+  const title = bar.querySelector(".reading-title")!;
+  const serial = bar.querySelector(".serial")!;
   const body = document.body;
   const text = document.getElementById("desk-return")!;
   if (new URLSearchParams(location.search).get("view") === "text") {
@@ -95,8 +99,7 @@ export function boot() {
     studio.hidden = !desk;
     archive.hidden = desk;
     document.dispatchEvent(new Event("viewchange"));
-    eject.hidden = desk;
-    eject.textContent = mode === "tape" ? "Eject · Desk" : "Back to desk";
+    bar.hidden = desk;
     scene?.sync();
     if (desk) {
       window.scrollTo(0, 0);
@@ -109,9 +112,33 @@ export function boot() {
       }
       if (previous >= 0 && scene)
         void scene.play(previous, true).then(restoreFocus);
-      else restoreFocus();
+      else if (restore && !scene) {
+        // A direct link loads the desk for the first time on return.
+        void loading?.then(() => {
+          if (document.activeElement === body) restoreFocus();
+        });
+      } else restoreFocus();
       return;
     }
+    const playing = mode === "tape";
+    const discipline = disciplines[loaded] ?? "software";
+    const object = playing
+      ? discipline
+      : mode === "book"
+        ? "experience"
+        : "links";
+    last = studio.querySelector<HTMLElement>('[data-object="' + object + '"]');
+    title.textContent = playing
+      ? "Now playing"
+      : mode === "book"
+        ? "My background"
+        : "Contact";
+    serial.textContent = playing ? tapes[discipline].serial : "";
+    keyLabel.textContent = playing ? "Eject" : "Back to desk";
+    eject.setAttribute(
+      "aria-label",
+      playing ? "Eject tape and return to desk" : "Back to desk",
+    );
     if (body.dataset.motion === "on")
       archive.animate(
         [
@@ -176,12 +203,11 @@ export function boot() {
     document.querySelector<HTMLButtonElement>(".motion")!.click();
   update();
   document.addEventListener("motionchange", update);
-  async function select(id: string, control: HTMLElement) {
+  async function select(id: string) {
     const key = ++version;
     const index = disciplines.findIndex((d) => d === id);
     const destination = id === studio.dataset.tape && pending ? pending : id;
     clearHint();
-    last = control;
     if (scene && index >= 0) await scene.play(index);
     if (key === version) navigate(destination);
   }
@@ -201,7 +227,7 @@ export function boot() {
     }
     if (el instanceof HTMLAnchorElement && el.hash) {
       e.preventDefault();
-      void select(el.hash.slice(1), el);
+      void select(el.hash.slice(1));
     }
   };
   window.addEventListener("hashchange", route);
@@ -246,15 +272,14 @@ export function boot() {
   studio.querySelector<HTMLButtonElement>("#skip-intro")!.onclick = skip;
   window.addEventListener("pointerdown", skip, true);
   window.addEventListener("keydown", skip, true);
-  let loading = false;
+  let loading: Promise<void> | undefined;
   function loadScene() {
     if (loading || studio.hidden) return;
-    loading = true;
-    void import("./scene")
+    loading = import("./scene")
       .then((m) =>
         m.mount(studio, (button) => {
           click();
-          void select(button.hash.slice(1), button);
+          void select(button.hash.slice(1));
         }),
       )
       .then((s) => {

@@ -462,6 +462,7 @@ test("desk works without the model and text view skips the 3D download", async (
   expect(requested).toBe(false);
   await page.getByRole("link", { name: "Desk view" }).click();
   await expect(page.locator("#studio")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Text view" })).toHaveCount(0);
   await page.locator('[data-object="data"]').click();
   await expect(page.locator("#data")).toBeVisible();
 });
@@ -523,6 +524,35 @@ test("the server policy permits model textures and Memoji playback", async ({
   await expect(page.locator("#studio")).toHaveAttribute("data-ready", "true");
   await clip;
   expect(violations).toEqual([]);
+});
+test("the playback row keeps Eject reachable while reading a linked project", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/#project-terminal-trainer");
+  const bar = page.getByRole("navigation", { name: "Desk controls" });
+  const eject = bar.getByRole("link", {
+    name: "Eject tape and return to desk",
+  });
+  await expect(eject).toBeInViewport({ ratio: 1 });
+  await expect(bar).toContainText("SYS-01");
+  await expect(
+    page.getByText("Now playing", { exact: true }).filter({ visible: true }),
+  ).toHaveCount(1);
+  const summary = page.locator("#project-terminal-trainer summary");
+  await expect(summary).toBeFocused();
+  const bounds = (await bar.boundingBox())!;
+  expect((await summary.boundingBox())!.y).toBeGreaterThanOrEqual(
+    bounds.y + bounds.height,
+  );
+  expect((await eject.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(eject).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+  await eject.press("Enter");
+  await expect(page.getByRole("link", { name: /Software/ })).toBeFocused();
 });
 test("only the cassette deck switches disciplines in the workstation", async ({
   page,
