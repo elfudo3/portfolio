@@ -28,7 +28,7 @@ function decrypt(element: HTMLElement, text: string) {
     running.delete(element);
   }
   function tick() {
-    const progress = (performance.now() - start) / 460;
+    const progress = (performance.now() - start) / 920;
     if (progress >= 1 || !enabled()) {
       finish();
       return;
@@ -40,7 +40,7 @@ function decrypt(element: HTMLElement, text: string) {
           alphabet[Math.floor(Math.random() * alphabet.length)];
     });
   }
-  const timer = window.setInterval(tick, 46);
+  const timer = window.setInterval(tick, 92);
   running.set(element, finish);
   tick();
 }
@@ -48,32 +48,31 @@ function decrypt(element: HTMLElement, text: string) {
 export function setupHeadings() {
   const name = document.querySelector<HTMLElement>("#name .name-text")!;
   const original = name.textContent!;
-  let aliasTimer = 0,
-    returnTimer = 0;
-  function reset() {
-    clearTimeout(aliasTimer);
-    clearTimeout(returnTimer);
-    running.forEach((finish) => finish());
-    name.textContent = original;
-  }
-  const intro = new IntersectionObserver((entries) => {
-    if (!entries.at(-1)?.isIntersecting) {
-      reset();
+  let inView = false;
+  let cycle: number | undefined;
+  function syncName() {
+    const play = enabled() && !document.hidden && inView;
+    if (!play) {
+      clearInterval(cycle);
+      cycle = undefined;
+      running.get(name)?.();
+      name.textContent = original;
       return;
     }
-    if (!enabled()) return;
-    intro.disconnect();
-    aliasTimer = window.setTimeout(() => {
-      if (
-        !enabled() ||
-        document.hidden ||
-        name.getBoundingClientRect().bottom <= 0
-      )
-        return;
-      decrypt(name, "elfudo");
-      returnTimer = window.setTimeout(() => decrypt(name, original), 2460);
+    if (cycle !== undefined) return;
+    let alias = false;
+    cycle = window.setInterval(() => {
+      alias = !alias;
+      decrypt(name, alias ? "elfudo" : original);
     }, 3000);
-  });
+  }
+  const intro = new IntersectionObserver(
+    (entries) => {
+      inView = entries.at(-1)!.intersectionRatio >= 0.5;
+      syncName();
+    },
+    { threshold: 0.5 },
+  );
   intro.observe(name);
   const observer = new IntersectionObserver(
     (entries) => {
@@ -99,8 +98,10 @@ export function setupHeadings() {
     observer.unobserve(title);
     decrypt(title, title.textContent!);
   });
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) reset();
-  });
-  document.addEventListener("motionchange", reset);
+  function syncPlayback() {
+    if (document.hidden || !enabled()) running.forEach((finish) => finish());
+    syncName();
+  }
+  document.addEventListener("visibilitychange", syncPlayback);
+  document.addEventListener("motionchange", syncPlayback);
 }

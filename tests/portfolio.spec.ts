@@ -249,7 +249,7 @@ test("dragging from the introduction previews the next tape and can reverse", as
   await expect(page.locator("#security .work")).toBeVisible();
 });
 
-test("the name switches to elfudo once without moving the introduction", async ({
+test("the name cycles every three seconds without moving the introduction", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -262,6 +262,9 @@ test("the name switches to elfudo once without moving the introduction", async (
   await expect(name).toHaveAccessibleName("Jakub Zeman");
   expect((await intro.boundingBox())!.y).toBeCloseTo(top, 0);
   await expect(name).toHaveText("Jakub Zeman", { timeout: 4200 });
+  await expect(name).toHaveText("elfudo", { timeout: 4200 });
+  await page.getByRole("button", { name: "Motion", exact: true }).click();
+  await expect(name).toHaveText("Jakub Zeman");
 });
 
 test("each tape displays a different logo-only technology strip", async ({
