@@ -37,3 +37,18 @@ it("suggests the right project after one typo", () => {
     { id: "project-terminal-trainer", title: "Terminal Trainer" },
   ]);
 });
+import { introFrame, cameraFrame, playback } from "../src/studio/timing";
+it("opens on the glass, types then reveals the desk", () => {
+  expect(introFrame(0).zoom).toBe(1);
+  expect(introFrame(3500).text).toContain("Jakub");
+  expect(introFrame(6800).zoom).toBe(1);
+  expect(introFrame(8200).zoom).toBeCloseTo(0.5);
+  expect(introFrame(9600).zoom).toBe(0);
+});
+it("uses elapsed milliseconds for camera and reversible playback", () => {
+  expect(cameraFrame(0, 1, 900, 1800)).toBeCloseTo(0.5);
+  expect(cameraFrame(0.5, 0, 1600, 1600)).toBe(0);
+  expect(playback(900, false)).toEqual(playback(2900, true));
+  expect(playback(3800, false).zoom).toBe(1);
+  expect(playback(3800, true).zoom).toBe(0);
+});
