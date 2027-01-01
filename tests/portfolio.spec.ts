@@ -420,6 +420,25 @@ test("desktop controls follow the left rack and the notebook lying beside the mo
   await page.mouse.click(1130, 765);
   await expect(page).toHaveURL(/#links$/);
 });
+test("the contact card offers the full email address on a small screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/#links");
+  const email = page.getByRole("link", { name: "ja.za1999@outlook.com" });
+  await expect(email).toHaveAttribute("href", "mailto:ja.za1999@outlook.com");
+  await expect(email).toBeInViewport({ ratio: 1 });
+  const address = (await email.boundingBox())!;
+  const social = (await page
+    .getByRole("link", { name: "LinkedIn" })
+    .boundingBox())!;
+  expect(address.y).toBeGreaterThanOrEqual(social.y + social.height);
+  expect(address.height).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
+
 test("desk resizes to touch targets, opens notebook and contact, and supports history", async ({
   page,
   browserName,

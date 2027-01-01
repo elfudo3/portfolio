@@ -1,5 +1,6 @@
 ---
 import Icon from "./Icon.astro";
+const email = "ja.za1999@outlook.com";
 ---
 
 <div class="links">
@@ -10,5 +11,9 @@ import Icon from "./Icon.astro";
   <a href="https://www.linkedin.com/in/jacobzeman" aria-label="LinkedIn">
     <Icon name="linkedin" size={22} />
     <span>LinkedIn</span>
+  </a>
+  <a href={"mailto:" + email}>
+    <Icon name="mail" size={22} />
+    <span>{email}</span>
   </a>
 </div>

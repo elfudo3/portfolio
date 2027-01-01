@@ -427,8 +427,20 @@
   color: #15242b;
 }
 [data-reading="card"] footer .links {
+  display: grid;
+  grid-template-columns: repeat(2, auto);
   justify-content: center;
-  gap: 32px;
+  gap: 8px 26px;
+}
+[data-reading="card"] footer .links a {
+  justify-self: center;
+}
+[data-reading="card"] footer .links a:focus-visible {
+  outline-color: #8d3414;
+}
+[data-reading="card"] .links a[href^="mailto:"] {
+  grid-column: 1 / -1;
+  user-select: text;
 }
 [data-reading="card"] footer .links span {
   display: inline;
