@@ -17,7 +17,7 @@ The smoke test checks Caddy configuration, HTTP headers, a missing path and the 
 ## Publish a version
 
 1. Set the GitHub Actions repository variable `SITE_URL` to the canonical production HTTPS URL when known. Leave it unset for local builds.
-2. Require the Portfolio workflow on main. Protect release tags and allow the repository workflow to publish packages to GHCR. A reviewed `v*` tag triggers the release job after verification. Main pushes and pull requests only verify.
+2. Require the Portfolio workflow on main. Protect release tags and allow the repository workflow to publish packages to GHCR. A reviewed `v*` tag triggers the release job after verification. The Portfolio workflow verifies main pushes and pull requests. The separate Pages workflow publishes main to GitHub Pages.
 3. Record the multi-platform manifest digest from the job summary. Use the digest for deployment. If the package is private, authenticate Docker on the server with a read-only package credential.
 
 ## Configure the server

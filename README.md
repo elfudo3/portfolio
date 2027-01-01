@@ -12,16 +12,9 @@ Try `poca`, `ctf`, `whoami`, `help`, `ls`, `projects`, `neofetch` or `clear`. Up
 - Share a tape with `#software`, `#network`, `#data` or `#security`. Use `#project-terminal-trainer` for a project.
 - [Workstation model credit](public/studio/credits.md). Only the compressed, silent Memoji clips and poster belong in the site.
 
-## Compare both versions locally
+## GitHub Pages
 
-Use separate terminals for the two worktrees. Run the first-time setup below in each new checkout. Preview processes bind to your computer only.
-
-| Checkout                                            | Command                                                   | Address                               |
-| --------------------------------------------------- | --------------------------------------------------------- | ------------------------------------- |
-| `portfolio` on `main`                               | `pnpm dev --port 4321`                                    | [Current](http://localhost:4321/)     |
-| `portfolio-v2` on `feature/interactive-workstation` | `pnpm build && pnpm preview --host 127.0.0.1 --port 4322` | [Workstation](http://127.0.0.1:4322/) |
-
-In V2, stop the preview with `pnpm exec astro preview stop` before using `pnpm dev --host 127.0.0.1 --port 4322` for live edits. Run `pnpm exec astro dev stop` to stop that development server. Each command runs in its own worktree.
+Pushes to `main` build and test the workstation, then publish it to [elfudo3.github.io/portfolio](https://elfudo3.github.io/portfolio/). The Pages workflow reads the site origin and base path from GitHub. Set the Pages source to GitHub Actions and allow `main` in the `github-pages` environment.
 
 ## Run locally
 
