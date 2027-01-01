@@ -104,8 +104,6 @@ function accessories(scene: T.Scene, refresh: () => void) {
         "Leadership",
       ].entries())
         c.fillText(title, 18, 267 + 53 * i);
-      c.font = "bold 38px monospace";
-      c.fillText("J. ZEMAN", 18, 484);
     }),
     0.145,
     0.19,
