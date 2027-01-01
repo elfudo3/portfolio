@@ -1,3 +1,4 @@
+import { rack as placement } from "./layout";
 import type { Carry } from "./drag";
 import { ramp } from "./timing";
 import * as T from "three";
@@ -16,8 +17,8 @@ import {
 const colors = ["#7defc0", "#6ec5ff", "#ffbc49", "#ff7560"];
 
 export function cassettes(scene: T.Scene) {
-  const rack = add(scene, new T.Group(), -0.45, 0.005, 0.038);
-  rack.rotation.y = 0.16;
+  const rack = add(scene, new T.Group(), placement.x, 0.005, placement.z);
+  rack.rotation.y = placement.yaw;
   box(rack, ink, 0.374, 0.314, 0.204, 0, 0.323, 0, 0.009);
   box(rack, "#13191a", 0.35, 0.27, 0.005, 0, 0.316, 0.104);
   print(rack, label("SELECT A TAPE", cream, ink), 0.21, 0.026, 0, 0.464, 0.104);
@@ -91,7 +92,7 @@ export function cassettes(scene: T.Scene) {
   const led = add(
     scene,
     new T.PointLight(0xffaa44, 0, 0.85),
-    -0.32,
+    placement.x + 0.13,
     0.29,
     0.45,
   );

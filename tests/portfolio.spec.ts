@@ -373,6 +373,30 @@ test("workstation keyboard search points to the cassette before it opens a proje
   await page.keyboard.press("Escape");
   await expect(input).toBeVisible();
 });
+test("desktop controls follow the left rack and the notebook lying beside the mouse", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(page.locator("#studio")).toHaveAttribute("data-ready", "true");
+  // Exercise physical points on the rendered objects, independent of DOM bounds.
+  await page.mouse.click(135, 335);
+  await expect(page.locator("#software")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("link", { name: "My background" })).toBeVisible();
+  await page.mouse.click(1130, 605);
+  await expect(page.locator("#studio")).toBeVisible();
+  await page.mouse.click(1130, 680);
+  await expect(page.locator("#education")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("link", { name: "Contact", exact: true }),
+  ).toBeVisible();
+  await page.mouse.click(1130, 765);
+  await expect(page).toHaveURL(/#links$/);
+});
 test("desk resizes to touch targets, opens notebook and contact, and supports history", async ({
   page,
   browserName,

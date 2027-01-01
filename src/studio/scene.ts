@@ -9,6 +9,7 @@ import {
   ramp,
 } from "./timing";
 import { cassettes } from "./cassettes";
+import { rack } from "./layout";
 import { controls } from "./targets";
 import { room } from "./room";
 import * as T from "three";
@@ -257,11 +258,11 @@ export async function mount(
     camera.right = (span * w) / h / 2;
     camera.left = -camera.right;
     camera.position.set(
-      (0.16 + (motion() ? offset : 0)) * (1 - progress) - 0.44 * pan,
+      (0.16 + (motion() ? offset : 0)) * (1 - progress) + rack.x * pan,
       1.04 - 0.62 * progress,
       2.6,
     );
-    camera.lookAt(-0.44 * pan, 0.255 + progress * 0.14, 0.04);
+    camera.lookAt(rack.x * pan, 0.255 + progress * 0.14, 0.04);
     camera.updateProjectionMatrix();
     if (held) {
       camera.updateMatrixWorld();

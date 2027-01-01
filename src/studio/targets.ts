@@ -1,14 +1,22 @@
 import * as T from "three";
+import { rack, notebook, card } from "./layout";
 import { disciplines } from "../disciplines";
 export function controls(studio: HTMLElement) {
   const positions: Record<string, number[]> = {
     screen: [0, 0.396, 0.13, 0.3, 0.245],
-    experience: [0.46, 0.098, 0.16, 0.218, 0.204],
-    links: [0.47, 0.012, 0.34, 0.19, 0.063],
+    experience: [notebook.x, 0.04, notebook.z, 0.218, 0.09],
+    links: [card.x, 0.008, card.z, 0.19, 0.052],
     lamp: [0.396, 0.404, -0.16, 0.19, 0.14],
   };
   disciplines.forEach(
-    (id, i) => (positions[id] = [-0.43, 0.42 - i * 0.066, 0.176, 0.33, 0.065]),
+    (id, i) =>
+      (positions[id] = [
+        rack.x + Math.sin(rack.yaw) * 0.138,
+        0.42 - i * 0.066,
+        rack.z + Math.cos(rack.yaw) * 0.138,
+        0.33,
+        0.065,
+      ]),
   );
   const nodes = Array.from(
     studio.querySelectorAll<HTMLElement>("[data-object]"),

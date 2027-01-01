@@ -1,4 +1,5 @@
 import compsoc from "../assets/logos/compsoc.png?url";
+import { rack, notebook, card as businessCard, mug } from "./layout";
 import * as T from "three";
 import {
   add,
@@ -78,10 +79,10 @@ function lamp(scene: T.Scene) {
   };
 }
 function accessories(scene: T.Scene, refresh: () => void) {
-  const book = add(scene, new T.Group(), 0.46, 0.089, 0.129);
+  const book = add(scene, new T.Group(), notebook.x, 0.023, notebook.z);
   book.rotation.order = "YXZ";
-  book.rotation.y = -0.19;
-  book.rotation.x = -0.84;
+  book.rotation.y = -0.14;
+  book.rotation.x = -Math.PI / 2;
   box(book, "#732b1c", 0.215, 0.24, 0.039, 0, 0, 0, 0.008);
   box(book, cream, 0.21, 0.23, 0.03, 0.004, 0, 0.001);
   box(book, "#d44e26", 0.218, 0.241, 0.006, 0, 0, 0.021);
@@ -121,15 +122,15 @@ function accessories(scene: T.Scene, refresh: () => void) {
       0.106 - i * 0.0178,
       0.019,
     ).rotation.x = Math.PI / 2;
-  const card = add(scene, new T.Group(), 0.471, 0.009, 0.334);
+  const card = add(scene, new T.Group(), businessCard.x, 0.006, businessCard.z);
   card.rotation.order = "YXZ";
-  card.rotation.y = 0.18;
-  card.rotation.x = -1.42;
+  card.rotation.y = 0.105;
+  card.rotation.x = -Math.PI / 2;
   box(card, cream, 0.19, 0.098, 0.005, 0, 0, 0);
   print(card, label("JAKUB ZEMAN", ink, cream), 0.162, 0.045, 0, 0.005, 0.003);
   box(card, orange, 0.15, 0.006, 0.001, 0, -0.026, 0.003);
   // A ceramic mug and coffee surface.
-  const cup = add(scene, new T.Group(), 0.625, 0, 0.046);
+  const cup = add(scene, new T.Group(), mug.x, 0, mug.z);
   cylinder(cup, "#d8caa6", 0.054, 0.116, 0, 0.058, 0, 0.046);
   cylinder(cup, "#361e16", 0.048, 0.001, 0, 0.116, 0);
   add(
@@ -204,7 +205,7 @@ function poster(scene: T.Scene) {
 export function room(scene: T.Scene, refresh: () => void) {
   poster(scene);
   accessories(scene, refresh);
-  box(scene, "#193639", 1.17, 0.007, 0.5, -0.027, 0, 0.194, 0.008);
+  box(scene, "#193639", 1.36, 0.007, 0.5, -0.091, 0, 0.194, 0.008);
   box(scene, "#362a23", 5, 0.039, 0.043, 0, 0.02, -0.56);
   for (let i = -9; i <= 9; i++)
     box(scene, "#203738", 0.006, 2, 0.014, i * 0.23, 0.6, -0.576, 0);
@@ -218,8 +219,10 @@ export function room(scene: T.Scene, refresh: () => void) {
   });
   for (const [x, z, w, d] of [
     [0, 0, 0.84, 0.68],
-    [-0.46, 0.08, 0.61, 0.49],
-    [0.46, 0.13, 0.42, 0.33],
+    [rack.x, rack.z + 0.04, 0.61, 0.49],
+    [notebook.x, notebook.z, 0.37, 0.39],
+    [businessCard.x, businessCard.z, 0.29, 0.16],
+    [mug.x, mug.z, 0.19, 0.17],
     [0.57, -0.17, 0.36, 0.33],
     [0, 0.3, 0.69, 0.32],
   ]) {
