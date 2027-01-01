@@ -38,21 +38,25 @@
     sans-serif;
   scroll-padding-top: 18px;
 }
+body:where(:not([data-theme])):has(#software:target, #software-work:target),
 [data-theme="software"],
 #software {
   --accent: #ffae42;
   --hue: -105deg;
 }
+body:where(:not([data-theme])):has(#network:target, #network-work:target),
 [data-theme="network"],
 #network {
   --accent: #45d9eb;
   --hue: 54deg;
 }
+body:where(:not([data-theme])):has(#data:target, #data-work:target),
 [data-theme="data"],
 #data {
   --accent: #b49aff;
   --hue: 121deg;
 }
+body:where(:not([data-theme])):has(#security:target, #security-work:target),
 [data-theme="security"],
 #security {
   --accent: #ff625c;

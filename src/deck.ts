@@ -104,12 +104,18 @@ if (["#" + active, "#" + active + "-work"].includes(initialHash)) {
   if (document.readyState === "complete") align();
   else window.addEventListener("load", align, { once: true });
 }
-// Activate the first tape just once. Scrolling back never resets its colour.
+// Visibility only triggers the drag hint. Selection owns the page colour.
 const enterDeck = new IntersectionObserver(
   (entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
+    if (
+      !entries.some(
+        (entry) =>
+          entry.intersectionRatio >= 0.45 &&
+          entry.target.parentElement === panel(active),
+      )
+    )
+      return;
     enterDeck.disconnect();
-    document.body.dataset.theme = active;
     const hero = panel(active).querySelector<HTMLElement>(".hero")!;
     hero.classList.add("hinted");
     hero.addEventListener(

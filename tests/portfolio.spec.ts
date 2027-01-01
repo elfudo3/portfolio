@@ -328,3 +328,20 @@ test("education and leadership prioritise the essentials on mobile", async ({
     chapter.getByText("Class representative", { exact: true }),
   ).toBeVisible();
 });
+
+test("a tall viewport keeps the profile mint until tape selection", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 1800 });
+  await page.goto("/");
+  await expect(page.locator("#software .hero")).toBeInViewport();
+  await expect(page.locator(".eyebrow")).toHaveCSS(
+    "color",
+    "rgb(121, 255, 209)",
+  );
+  await page.getByRole("link", { name: "Data", exact: true }).click();
+  await expect(page.locator(".eyebrow")).toHaveCSS(
+    "color",
+    "rgb(180, 154, 255)",
+  );
+});
