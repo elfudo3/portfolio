@@ -2,19 +2,49 @@
 
 Jakub Zeman’s single-page portfolio opens on his profile. Scroll to the tapes, drag anywhere in the tape introduction horizontally or use the arrow keys on a tape link. The four editions have shareable links at `/#software`, `/#network`, `/#data` and `/#security`. The Motion control remembers the visitor’s preference. System reduced motion takes precedence.
 
-## Local development
+## Run locally
 
-Use Node 24 and pnpm 10.15.0. With nvm installed, run the following from the repository root.
+Run all commands from the repository root. Start one server at a time and press `Ctrl+C` in its terminal to stop it.
+
+### First-time setup
+
+With `nvm` installed, use the Node.js 24 version specified in `.nvmrc` and install the project dependencies.
 
 ```sh
 nvm install
 nvm use
 npm install --global pnpm@10.15.0
 pnpm install --frozen-lockfile
+```
+
+### Develop with live updates
+
+```sh
+nvm use
 pnpm dev
 ```
 
-Open the URL printed by Astro. Run `pnpm build` and `pnpm preview` to inspect the static production bundle.
+Open the URL printed by Astro, usually [http://localhost:4321/](http://localhost:4321/). The page updates as you save changes.
+
+### Build and preview production
+
+```sh
+nvm use
+pnpm build
+pnpm preview
+```
+
+Open the URL printed by Astro. The preview serves the static files generated in `dist/`. After editing the source, stop the preview and rerun the build and preview commands to see your changes.
+
+### Serve an existing build with Python
+
+If `dist/index.html` already exists, you can preview it with Python 3 alone.
+
+```sh
+python3 -m http.server 4321 --bind 127.0.0.1 --directory dist
+```
+
+Open [http://127.0.0.1:4321/](http://127.0.0.1:4321/). This server is accessible only from your computer.
 
 ## Editing the portfolio
 
