@@ -4,6 +4,10 @@ The four transparent cassette masters in `src/assets/cassettes` and ten editoria
 
 The evidence in `src/assets/projects` comes from Jakub Zeman’s [Terminal Trainer screenshot](https://github.com/elfudo3/terminal_trainer/blob/main/apps/web/docs/screenshot.png) and [exoplanet figure](https://github.com/elfudo3/exoplanet-habitability/blob/main/figures/radius_vs_equilibrium_temp_habitable_scatterplot.png). Retain author ownership. Icons are inline vectors, with brand marks identifying the linked services. IBM Plex Sans, Chakra Petch and IBM Plex Mono are self-hosted under the SIL OFL.
 
+## Experience logos
+
+The timeline uses locally hosted marks for [Fidelity Investments](https://logo-teka.com/en/fidelity-investments/), [Virtual Metabolic Human](https://www.vmh.life/images/VMH-Logo_02.png) and [Harvey Norman](https://images.seeklogo.com/logo-png/50/2/harvey-norman-logo-png_seeklogo-506473.png). The affiliation component displays the VMH initials and stacks the two words of the Harvey Norman mark.
+
 ## Project logos
 
 The original PNGs live in `src/assets/logos/`. Wabbit.social uses the supplied WabbitIcon artwork and HaemoFood uses the supplied dark-mode wordmark. Póca uses `frontend/public/poca-logo-white.png` from the finance tracker. Terminal Trainer uses `apps/web/public/icon-512.png` from the web app. Each project’s optional `logo` field pairs its mark with the illustrated cover. Astro serves WebP copies, preserving transparency. The project name beside each image provides the accessible label.

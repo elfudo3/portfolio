@@ -316,6 +316,29 @@ test("projects with and without screenshots animate open and closed", async ({
   }
 });
 
+test("the notebook pairs each experience with its logo and readable heading", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/#experience");
+  for (const name of [
+    "Fidelity Investments",
+    "Virtual Metabolic Human",
+    "CompSoc",
+    "Harvey Norman",
+    "University of Galway",
+  ]) {
+    const heading = page.getByRole("heading", { name, exact: true });
+    const logo = heading.locator("img").first();
+    await expect(logo).toBeVisible();
+    await logo.scrollIntoViewIfNeeded();
+    await logo.evaluate((image: HTMLImageElement) => image.decode());
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  );
+});
+
 test("education and leadership prioritise the essentials on mobile", async ({
   page,
 }) => {

@@ -25,7 +25,7 @@ const roles = [
     date: "Apr 2022 – May 2025",
     text: "I advised customers on beds and mattresses and provided after-sales support.",
   },
-];
+] as const;
 ---
 
 <section class="chapter" id="experience" tabindex="-1">
@@ -36,14 +36,10 @@ const roles = [
         <span class="date mono">{item.date}</span>
         <div>
           <h3>
-            {item.organisation === "CompSoc" ? (
-              <Affiliation organisation={item.organisation} />
-            ) : (
-              item.organisation
-            )}
+            <Affiliation organisation={item.organisation} />
           </h3>
           <div class="role">{item.role}</div>
-          {item.text && <p>{item.text}</p>}
+          {"text" in item && <p>{item.text}</p>}
         </div>
       </li>
     ))}

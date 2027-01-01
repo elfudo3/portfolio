@@ -3,16 +3,33 @@ import { Image } from "astro:assets";
 import galway from "../assets/logos/galway.png";
 import compsoc from "../assets/logos/compsoc.png";
 
+import fidelity from "../assets/logos/fidelity.png";
+import vmh from "../assets/logos/vmh.png";
+import harvey from "../assets/logos/harvey-norman.png";
+
+const logos = {
+  "University of Galway": galway,
+  CompSoc: compsoc,
+  "Fidelity Investments": fidelity,
+  "Virtual Metabolic Human": vmh,
+  "Harvey Norman": harvey,
+};
 interface Props {
-  organisation: "University of Galway" | "CompSoc";
+  organisation: keyof typeof logos;
 }
 const { organisation } = Astro.props;
-const society = organisation === "CompSoc";
+const logo = logos[organisation];
 ---
 
 <span class="affiliation">
-  <span class:list={["symbol", { society }]}>
-    <Image src={society ? compsoc : galway} width={320} format="webp" alt="" />
+  <span
+    class:list={[
+      "symbol",
+      { society: logo === compsoc, vmh: logo === vmh, harvey: logo === harvey },
+    ]}
+  >
+    <Image src={logo} width={Math.min(logo.width, 320)} format="webp" alt="" />
+    {logo === harvey && <Image src={harvey} width={320} format="webp" alt="" />}
   </span>
   {organisation}
 </span>
@@ -39,5 +56,37 @@ const society = organisation === "CompSoc";
     height: 119.05%;
     width: auto;
     transform: translate(-4%, -8%);
+  }
+  /* The middle hexagon sits to the left of the V and H. */
+  .vmh {
+    height: 1.95em;
+    width: 1em;
+    clip-path: polygon(
+      0 0,
+      100% 0,
+      100% 30%,
+      68% 40%,
+      68% 60%,
+      100% 70%,
+      100% 100%,
+      0 100%
+    );
+  }
+  /* Stack the two words from the same transparent horizontal wordmark. */
+  .harvey {
+    position: relative;
+    width: 2.4em;
+  }
+  .harvey img {
+    position: absolute;
+    top: 50%;
+    width: 213.33%;
+    height: auto;
+    clip-path: inset(43% 52.5% 43% 4%);
+    transform: translate(-2.5%, -57.5%);
+  }
+  .harvey img + img {
+    clip-path: inset(43% 4% 43% 48.5%);
+    transform: translate(-48.5%, -42%);
   }
 </style>
