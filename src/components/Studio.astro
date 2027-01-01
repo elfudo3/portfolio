@@ -31,7 +31,7 @@ import "../styles/studio.css";
         </a>
       ))}
       <a href="#experience" data-object="experience">
-        Notebook
+        My background
       </a>
       <a href="#links" data-object="links">
         Contact
@@ -41,10 +41,14 @@ import "../styles/studio.css";
       </button>
     </div>
   </div>
+  <button type="button" id="skip-intro">
+    Skip intro
+  </button>
+  <span role="status" id="location"></span>
+  <button type="button" id="unzoom">
+    Return to desk
+  </button>
   <div class="console">
-    <button type="button" id="unzoom">
-      Return to desk
-    </button>
     <div class="prompt">
       <span aria-hidden="true">❯</span>
       <input
@@ -53,20 +57,9 @@ import "../styles/studio.css";
         maxlength="96"
         spellcheck="false"
         autocomplete="off"
-        placeholder="Search or type help"
+        placeholder="Type help or search"
+        enterkeyhint="search"
       />
-      <button id="send" aria-label="Run command">
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M20 5v10H4m6-6-6 6 6 6" />
-        </svg>
-      </button>
     </div>
     <div id="feedback" hidden>
       <div role="status"></div>

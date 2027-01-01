@@ -40,10 +40,17 @@ export function terminal(
     feedback.hidden = !message || !!go;
     results.replaceChildren(
       ...links.map(({ id, title }) => {
-        const a = document.createElement("a");
-        a.href = "#" + id;
-        a.textContent = title;
-        return a;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = title;
+        const project = work.find((p) => "project-" + p.id === id);
+        if (project) {
+          const tag = document.createElement("small");
+          tag.textContent = project.discipline.toUpperCase();
+          button.append(tag);
+        }
+        button.onclick = () => navigate(id);
+        return button;
       }),
     );
     changed(
@@ -71,7 +78,7 @@ export function terminal(
       results.firstElementChild
     ) {
       e.preventDefault();
-      results.querySelector("a")!.focus();
+      results.querySelector("button")!.focus();
       return;
     }
     if (e.key === "Tab" && !e.shiftKey) {
@@ -93,6 +100,20 @@ export function terminal(
       changed("typing");
     }
   };
-  studio.querySelector<HTMLButtonElement>("#send")!.onclick = run;
+  results.addEventListener("keydown", (event) => {
+    if (
+      !(event instanceof KeyboardEvent) ||
+      !(event.target instanceof HTMLElement)
+    )
+      return;
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    event.preventDefault();
+    const next =
+      event.key === "ArrowUp"
+        ? event.target.previousElementSibling
+        : event.target.nextElementSibling;
+    if (next instanceof HTMLElement) next.focus();
+    else input.focus();
+  });
   return { input, reset, status };
 }

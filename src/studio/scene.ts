@@ -117,7 +117,7 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
   }
   function focus(value: boolean, duration = value ? 1800 : 1600) {
     if (studio.dataset.fallback) return;
-    if (value && studio.classList.contains("zoom")) return;
+
     studio.classList.toggle("zoom", value);
     const start = progress;
     void animate(

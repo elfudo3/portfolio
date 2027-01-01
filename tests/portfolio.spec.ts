@@ -348,7 +348,7 @@ test("a tall viewport keeps the profile mint until tape selection", async ({
     "rgb(180, 154, 255)",
   );
 });
-test("workstation keyboard search opens a project and Escape returns to the desk", async ({
+test("workstation keyboard search points to the cassette before it opens a project and Escape returns to the desk", async ({
   page,
 }) => {
   await page.goto("/");
@@ -357,8 +357,15 @@ test("workstation keyboard search opens a project and Escape returns to the desk
   await input.press("Enter");
   await input.press("ArrowDown");
   await expect(
-    page.getByRole("link", { name: "Terminal Trainer", exact: true }),
+    page.getByRole("button", { name: /Terminal Trainer/ }),
   ).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#studio")).toHaveAttribute(
+    "data-tape",
+    "software",
+    { timeout: 1200 },
+  );
+  await expect(page.locator("#project-terminal-trainer")).toBeHidden();
   await page.keyboard.press("Enter");
   await expect(
     page.locator("#project-terminal-trainer details"),
@@ -409,6 +416,8 @@ test("terminal autocompletes, recalls history and treats markup as text", async 
   await expect(page.locator("#studio img")).toHaveCount(0);
   await field.fill("poca");
   await field.press("Enter");
+  await expect(page.locator('[data-object="software"]')).toBeFocused();
+  await page.locator('[data-object="software"]').click();
   await expect(page.locator("#project-poca details")).toHaveAttribute(
     "open",
     "",
@@ -451,6 +460,7 @@ test("loading a cassette can be cancelled and the next tape wins", async ({
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await expect(page.locator("#studio")).toHaveAttribute("data-ready", "true");
+  await page.keyboard.press("Escape");
   await page.locator('[data-object="software"]').click();
   await page.keyboard.press("Escape");
   await page.locator('[data-object="security"]').click();
@@ -505,4 +515,49 @@ test("only the cassette deck switches disciplines in the workstation", async ({
   await page.mouse.move(r.x + r.width * 0.2, r.y + 80, { steps: 5 });
   await page.mouse.up();
   await expect(page).toHaveURL(/#software$/);
+});
+test("an exact name lights a tape and choosing a different one clears the suggestion", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.keyboard.type("wabbit");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#studio")).toHaveAttribute(
+    "data-tape",
+    "software",
+    { timeout: 1400 },
+  );
+  await expect(page).toHaveURL(/\/$/);
+  await page.locator('[data-object="data"]').click();
+  await expect(page.locator("#data")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#studio")).not.toHaveAttribute(
+    "data-tape",
+    "software",
+  );
+  await page.locator('[data-object="software"]').click();
+  await expect(page.locator("#project-wabbit details")).not.toHaveAttribute(
+    "open",
+    "",
+  );
+});
+test("first keystroke interrupts the intro and it stays skipped on reload", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator("#studio")).toHaveAttribute(
+    "data-sequence",
+    "intro",
+  );
+  await page.keyboard.type("linux");
+  await expect(page.getByRole("searchbox")).toHaveValue("linux");
+  await page.reload();
+  await expect(page.locator("#studio")).toHaveAttribute("data-ready", "true");
+  await expect(page.locator("#studio")).not.toHaveAttribute(
+    "data-sequence",
+    "intro",
+  );
 });

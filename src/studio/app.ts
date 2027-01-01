@@ -24,13 +24,56 @@ export function boot() {
   function navigate(id: string) {
     location.hash = id;
   }
-  const term = terminal(
-    studio,
-    (action) => scene?.react(action),
-    (id) => void select(id),
-  );
+  const announcement = studio.querySelector<HTMLElement>("#location")!;
+  let pending = "";
+  let loaded = -1;
+  const term = terminal(studio, (action) => scene?.react(action), locate);
+  function clearHint() {
+    pending = "";
+    delete studio.dataset.tape;
+    delete studio.dataset.project;
+    delete studio.dataset.hint;
+    announcement.textContent = "";
+  }
+  function leaveMonitor(duration = 1600) {
+    studio.classList.remove("zoom");
+    term.input.blur();
+    scene?.focus(false, duration);
+  }
+  function locate(id: string) {
+    const target = document.getElementById(id);
+    const tape = target?.closest(".tape")?.id;
+    const index = disciplines.findIndex((d) => d === tape);
+    if (!tape || index < 0) {
+      clearHint();
+      leaveMonitor();
+      if (id !== "portfolio") navigate(id);
+      return;
+    }
+    const project = target?.matches(".project");
+    pending = project ? id : "";
+    studio.dataset.tape = tape;
+    studio.dataset.project = project
+      ? target.querySelector(".project-title")!.textContent!.trim()
+      : target!.getAttribute("aria-label")!;
+    studio.dataset.hint = "Insert tape 0" + (index + 1);
+    announcement.textContent =
+      studio.dataset.project + ". " + studio.dataset.hint + " to continue.";
+    leaveMonitor(1500);
+    studio
+      .querySelector<HTMLElement>('[data-object="' + tape + '"]')!
+      .focus({ preventScroll: true });
+  }
+  function enterMonitor() {
+    version++;
+    clearHint();
+    studio.classList.add("zoom");
+    scene?.focus(true);
+  }
+  term.input.addEventListener("focus", enterMonitor);
   function route() {
     ++version;
+    const previous = loaded;
     const id = location.hash.slice(1);
     const target = document.getElementById(id);
     const tape = target?.closest(".tape");
@@ -43,6 +86,10 @@ export function boot() {
             ? "card"
             : "";
     const desk = !mode;
+    loaded = disciplines.findIndex((d) => d === tape?.id);
+    clearHint();
+    term.reset();
+    studio.classList.remove("zoom");
     if (desk) delete body.dataset.reading;
     else body.dataset.reading = mode;
     studio.hidden = !desk;
@@ -52,6 +99,7 @@ export function boot() {
     eject.textContent = mode === "tape" ? "Eject · Desk" : "Back to desk";
     scene?.sync();
     if (desk) {
+      if (previous >= 0 && scene) void scene.play(previous, true);
       window.scrollTo(0, 0);
       if (last) {
         last.focus({ preventScroll: true });
@@ -59,6 +107,14 @@ export function boot() {
       }
       return;
     }
+    if (body.dataset.motion === "on")
+      archive.animate(
+        [
+          { opacity: 0, transform: "scale(.985)" },
+          { opacity: 1, transform: "scale(1)" },
+        ],
+        { duration: 480, easing: "ease-out" },
+      );
     if (target?.matches(".project"))
       target.querySelector("details")!.open = true;
     const focus = target?.matches(".project")
@@ -115,27 +171,21 @@ export function boot() {
     document.querySelector<HTMLButtonElement>(".motion")!.click();
   update();
   document.addEventListener("motionchange", update);
-  async function select(id: string) {
+  async function select(id: string, control: HTMLElement) {
     const key = ++version;
-    const index = disciplines.findIndex(
-      (d) =>
-        d === id || document.getElementById(id)?.closest(".tape")?.id === d,
-    );
-    last =
-      document.activeElement instanceof HTMLElement &&
-      studio.contains(document.activeElement)
-        ? document.activeElement
-        : term.input;
+    const index = disciplines.findIndex((d) => d === id);
+    const destination = id === studio.dataset.tape && pending ? pending : id;
+    clearHint();
+    last = control;
     if (scene && index >= 0) await scene.play(index);
-    if (key === version) navigate(id);
+    if (key === version) navigate(destination);
   }
   studio.onclick = (e) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>("button,a");
     if (!el || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
     click();
     if (el.dataset.object === "screen") {
-      term.input.focus();
-      scene?.focus(true);
+      term.input.focus({ preventScroll: true });
     }
     if (el.dataset.object === "lamp") {
       el.setAttribute(
@@ -146,7 +196,7 @@ export function boot() {
     }
     if (el instanceof HTMLAnchorElement && el.hash) {
       e.preventDefault();
-      void select(el.hash.slice(1));
+      void select(el.hash.slice(1), el);
     }
   };
   window.addEventListener("hashchange", route);
@@ -156,8 +206,11 @@ export function boot() {
       else {
         version++;
         term.reset();
-        term.input.blur();
-        scene?.focus(false);
+        clearHint();
+        leaveMonitor();
+        studio
+          .querySelector<HTMLElement>('[data-object="screen"]')!
+          .focus({ preventScroll: true });
       }
     } else if (
       !studio.hidden &&
@@ -170,9 +223,14 @@ export function boot() {
     )
       term.input.focus();
   });
-  term.input.addEventListener("blur", (e) => {
-    if (e.relatedTarget !== studio.querySelector("#unzoom"))
-      scene?.focus(false);
+  studio.querySelector(".console")!.addEventListener("focusout", (event) => {
+    const next = (event as FocusEvent).relatedTarget;
+    if (
+      next instanceof Node &&
+      !studio.querySelector(".console")!.contains(next) &&
+      studio.classList.contains("zoom")
+    )
+      leaveMonitor();
   });
   let interacted = !!location.hash;
   function skip() {
@@ -190,6 +248,10 @@ export function boot() {
       .then((s) => {
         scene = s;
         s.sync();
+        if (document.activeElement === term.input) {
+          s.focus(true);
+          return;
+        }
         if (!interacted && !studio.hidden && body.dataset.motion === "on") {
           try {
             if (sessionStorage.getItem("desk-intro")) return;
@@ -206,8 +268,11 @@ export function boot() {
   }
   document.addEventListener("viewchange", loadScene);
   studio.querySelector<HTMLButtonElement>("#unzoom")!.onclick = () => {
-    scene?.focus(false);
-    term.input.focus();
+    term.reset();
+    leaveMonitor();
+    studio
+      .querySelector<HTMLElement>('[data-object="screen"]')!
+      .focus({ preventScroll: true });
   };
   route();
 }
