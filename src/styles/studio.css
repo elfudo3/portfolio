@@ -3,7 +3,6 @@
   display: grid;
 }
 .studio-bar,
-.studio-bar > div,
 .studio-bar h1,
 .studio-foot,
 .console .prompt,
@@ -211,9 +210,8 @@
   .studio-bar h1 {
     font-size: 20px;
   }
-  .studio-bar > div {
+  .studio-bar button {
     font-size: 12px;
-    gap: 14px;
   }
   .studio-foot {
     font-size: 11px;
@@ -307,10 +305,11 @@
   position: relative;
   z-index: 2;
 }
-#studio .studio-bar > div > * {
+#studio .studio-bar button {
+  min-height: 44px;
   padding: 10px 0;
 }
-#studio .studio-bar > div > *:hover,
+#studio .studio-bar button:hover,
 #studio .studio-foot a:hover {
   color: var(--mint);
 }

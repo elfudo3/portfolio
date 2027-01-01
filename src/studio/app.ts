@@ -169,29 +169,6 @@ export function boot() {
       else window.scrollTo(0, 0);
     });
   }
-  const sound = studio.querySelector<HTMLButtonElement>("#audio")!;
-  let audio: AudioContext | undefined;
-  function click() {
-    if (!audio || sound.getAttribute("aria-pressed") !== "true") return;
-    const osc = audio.createOscillator(),
-      gain = audio.createGain(),
-      now = audio.currentTime;
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(740, now);
-    osc.frequency.exponentialRampToValueAtTime(90, now + 0.055);
-    gain.gain.setValueAtTime(0.12, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-    osc.connect(gain).connect(audio.destination);
-    osc.start();
-    osc.stop(now + 0.08);
-  }
-  sound.onclick = () => {
-    audio ??= new AudioContext();
-    void audio.resume();
-    const on = sound.getAttribute("aria-pressed") !== "true";
-    sound.setAttribute("aria-pressed", String(on));
-    sound.textContent = "Sound " + (on ? "on" : "off");
-  };
   const motion = studio.querySelector<HTMLButtonElement>("#animate")!;
   function update() {
     const on = body.dataset.motion === "on";
@@ -214,7 +191,6 @@ export function boot() {
   studio.onclick = (e) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>("button,a");
     if (!el || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-    click();
     if (el.dataset.object === "screen") {
       term.input.focus({ preventScroll: true });
     }
@@ -278,7 +254,6 @@ export function boot() {
     loading = import("./scene")
       .then((m) =>
         m.mount(studio, (button) => {
-          click();
           void select(button.hash.slice(1));
         }),
       )

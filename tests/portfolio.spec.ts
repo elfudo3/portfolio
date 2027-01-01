@@ -606,6 +606,8 @@ test("first keystroke interrupts the intro and it stays skipped on reload", asyn
     "data-sequence",
     "intro",
   );
+  await expect(page.getByRole("button", { name: /^Sound/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Motion on" })).toBeVisible();
   await page.keyboard.type("linux");
   await expect(page.getByRole("searchbox")).toHaveValue("linux");
   await page.reload();
