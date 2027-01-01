@@ -24,13 +24,6 @@ const roles = [
     text: "I advised customers on beds and mattresses and provided after-sales support.",
   },
 ];
-const grades = [
-  ["Networks & Data Communications", 99],
-  ["Data Science II", 97],
-  ["Computing Systems", 93],
-  ["Data Science I", 92],
-  ["Algorithms & Information Systems", 90],
-];
 ---
 
 <section class="chapter" id="experience" tabindex="-1">
@@ -74,37 +67,6 @@ const grades = [
       </p>
     </div>
   </div>
-  <details>
-    <summary>Selected module results</summary>
-    <dl>
-      {grades.map(([name, grade]) => (
-        <div>
-          <dt>{name}</dt>
-          <dd>{grade}%</dd>
-        </div>
-      ))}
-    </dl>
-  </details>
-  <details>
-    <summary>Galway Technical Institute</summary>
-    <p>
-      I finished top of my class in the 2023–24 PLC in Software Development,
-      with distinctions in every module.
-    </p>
-  </details>
-  <details>
-    <summary>Peer learning &amp; team leadership</summary>
-    <p>
-      As a CÉIM Leader in 2025–26, I led weekly sessions for first-year
-      students, helping them work through course material and settle into
-      university life.
-    </p>
-    <p>
-      Alongside my work on the CompSoc committee, I led the four-person Wabbit
-      team, from assigning roles and running sprint meetings to deploying the
-      app.
-    </p>
-  </details>
 </section>
 <style>
   h2 {
@@ -175,48 +137,9 @@ const grades = [
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8%;
-    margin-bottom: 42px;
   }
   .education h3 {
     margin-top: 12px;
-  }
-  details {
-    border-top: 1px solid var(--line);
-  }
-  summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 17px;
-    font-weight: 550;
-    padding-block: 18px;
-    gap: 16px;
-  }
-  summary:after {
-    content: "+";
-    font: 22px var(--mono);
-    color: var(--accent);
-  }
-  details[open] summary:after {
-    content: "−";
-  }
-  details p:last-child {
-    margin-bottom: 26px;
-  }
-  dl {
-    margin: 0 0 24px;
-    max-width: 600px;
-  }
-  dl div {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 8px 0;
-    color: var(--muted);
-  }
-  dd {
-    font: 500 18px var(--mono);
-    color: var(--accent);
   }
   @media (max-width: 760px) {
     .timeline li,

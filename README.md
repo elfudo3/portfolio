@@ -49,7 +49,7 @@ Open [http://127.0.0.1:4321/](http://127.0.0.1:4321/). This server is accessible
 ## Editing the portfolio
 
 - Edit the introduction in `src/components/Profile.astro` and the timeline, education and leadership in `src/components/Experience.astro`. Update both when the internship begins.
-- Maintain the technology directory and icon mapping in `src/stack.ts`. Choose technologies with icons from that directory for each tape in `src/disciplines.ts`.
+- Maintain the technology list and icon mapping in `src/stack.ts`. Choose technologies with icons from that list for each tape in `src/disciplines.ts`.
 - Add a Markdown entry under `src/content/projects/`. Start with an existing entry and choose an unused filename and display order within its discipline. Astro validates the frontmatter and resolves image references at build time.
 - Use `source` for a public HTTPS repository and `evidence` for a real project figure with alt text. The decorative project covers are editorial illustrations. Keep private challenges, credentials, patient images and raw server screenshots out of this repository.
 - Review [artwork sources and generation prompts](docs/artwork.md) before replacing assets. A CV link can be added when a reviewed public PDF is available.

@@ -102,7 +102,7 @@ for (const id of disciplines) {
   );
 }
 
-test("profile first, team projects, leadership and full stack on mobile", async ({
+test("profile first, team projects, leadership and tape logos on mobile", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -126,16 +126,14 @@ test("profile first, team projects, leadership and full stack on mobile", async 
   await menu.click();
   await page.locator("#sections a[href='#experience']").click();
   await expect(page.locator("#experience")).toBeFocused();
-  await expect(page.locator("#education")).toContainText("99%");
+  await expect(page.locator("#education")).toContainText("First Class Honours");
   await expect(page.locator("#leadership")).toContainText(
     "Computer Science Board",
   );
   await menu.click();
   await page.getByRole("link", { name: "Links", exact: true }).click();
   await expect(page.locator("footer")).toBeFocused();
-  await page.getByText("Full technology directory").click();
-  await expect(page.locator("#stack dl")).toContainText("RouterOS");
-  await expect(page.locator("#stack dl img")).toHaveCount(28);
+  await expect(page.getByText("Full technology directory")).toHaveCount(0);
   await expect(page.locator(".reel:visible")).toHaveCount(1);
 });
 
@@ -318,11 +316,8 @@ test("education and leadership prioritise the essentials on mobile", async ({
   await page.goto("/#education");
   const chapter = page.locator("#education");
   await expect(chapter.getByText("University of Galway")).toBeVisible();
-  await expect(chapter.getByText("99%")).toBeHidden();
-  const height =
-    (await page.locator("footer").boundingBox())!.y -
-    (await chapter.boundingBox())!.y;
-  expect(height).toBeLessThan(1732);
-  await chapter.getByText("Selected module results").click();
-  await expect(chapter.getByText("99%")).toBeVisible();
+  await expect(chapter.locator("details")).toHaveCount(0);
+  await expect(
+    chapter.getByText("Class representative", { exact: true }),
+  ).toBeVisible();
 });
