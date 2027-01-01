@@ -40,7 +40,7 @@ for (const width of [390, 1440]) {
     await expect(page.locator("#studio")).toHaveAttribute("data-ready", "true");
     await page.evaluate(() => document.fonts.ready);
     await expect(page).toHaveScreenshot("desk-" + width + ".png", {
-      maxDiffPixelRatio: 0.012,
+      maxDiffPixelRatio: width === 390 ? 0.002 : 0.012,
     });
   });
 }

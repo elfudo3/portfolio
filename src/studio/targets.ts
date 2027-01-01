@@ -13,13 +13,21 @@ export function controls(studio: HTMLElement) {
   const nodes = Array.from(
     studio.querySelectorAll<HTMLElement>("[data-object]"),
   );
-  return (camera: T.OrthographicCamera, width: number, height: number) => {
+  return (
+    camera: T.OrthographicCamera,
+    width: number,
+    height: number,
+    top: number,
+  ) => {
     const scale = width / (camera.right - camera.left);
     for (const node of nodes) {
       const [x, y, z, w, h] = positions[node.dataset.object!];
       const p = new T.Vector3(x, y, z).project(camera);
       node.style.setProperty("--hit-left", ((1 + p.x) * width) / 2 + "px");
-      node.style.setProperty("--hit-top", ((1 - p.y) * height) / 2 + "px");
+      node.style.setProperty(
+        "--hit-top",
+        top + ((1 - p.y) * height) / 2 + "px",
+      );
       node.style.setProperty("--hit-width", w * scale + "px");
       node.style.setProperty("--hit-height", h * scale * 0.96 + "px");
     }

@@ -161,6 +161,13 @@
   inset: 0;
   pointer-events: none;
 }
+#studio[data-ready].compact .targets {
+  position: static;
+}
+#studio[data-ready].compact .targets > [data-object="screen"] {
+  border: none;
+}
+#studio[data-ready].compact .targets > [data-object="screen"],
 #studio[data-ready]:not(.compact) .targets > * {
   position: absolute;
   transform: translate(-50%, -50%);
@@ -229,7 +236,7 @@
 }
 #studio.compact .targets {
   display: grid;
-  grid-template-columns: repeat(14, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 7px;
   width: min(100%, 480px);
   margin-bottom: 0;
@@ -247,9 +254,7 @@
   top: 10%;
   mask-image: linear-gradient(transparent, #000 14%, #000 85%, transparent);
 }
-#studio.compact .targets > [data-object="screen"] {
-  order: 4;
-}
+
 #studio.compact .targets > [data-object="lamp"] {
   display: none;
 }
@@ -633,16 +638,6 @@
 }
 #studio.compact .targets b {
   color: inherit;
-}
-#studio.compact .targets > [data-object]:has(b) {
-  grid-column: span 7;
-}
-#studio.compact .targets > [data-object="experience"] {
-  grid-column: span 6;
-}
-#studio.compact .targets > [data-object="links"],
-#studio.compact .targets > [data-object="screen"] {
-  grid-column: span 4;
 }
 #studio.compact.zoom #unzoom,
 #studio.compact #skip-intro {

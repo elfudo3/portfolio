@@ -569,7 +569,11 @@ test("mobile CRT accepts direct typing and returns to a touch-size tape rack", a
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await expect(page.locator("#studio")).toHaveAttribute("data-ready", "true");
-  await page.getByRole("button", { name: "Focus terminal" }).click();
+  const glass = page.getByRole("button", { name: "Focus terminal" });
+  await expect
+    .poll(async () => (await glass.boundingBox())!.y, { timeout: 1500 })
+    .toBeLessThan(400);
+  await glass.click();
   const field = page.getByRole("searchbox");
   await expect(field).toBeFocused();
   await field.fill("Linux");

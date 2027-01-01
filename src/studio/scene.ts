@@ -217,7 +217,7 @@ export async function mount(studio: HTMLElement): Promise<Stage> {
       dirty = false;
     }
     renderer.render(scene, camera);
-    if (!mobile) align(camera, w, h);
+    align(camera, w, h, canvas.offsetTop);
     // Keep the native caret, selection, links and touch input inside the glass.
     const center = new T.Vector3(0, 0.396, 0.13).project(camera);
     const scale = h / span;
