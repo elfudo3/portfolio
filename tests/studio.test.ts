@@ -38,16 +38,24 @@ it("suggests the right project after one typo", () => {
   ]);
 });
 import { introFrame, cameraFrame, playback } from "../src/studio/timing";
-it("opens on the glass, types then reveals the desk", () => {
-  expect(introFrame(0).zoom).toBe(1);
-  expect(introFrame(1100).text).toBe("");
-  expect(introFrame(2700).text.trim()).toBe("elfudo online.");
-  expect(introFrame(3250).text.trim()).toBe("elfudo online.");
-  expect(introFrame(4500).text).toMatch(/Welcome to/);
-  expect(introFrame(5900).text).toBe(
-    "elfudo online.\n\nWelcome to my portfolio.",
+it("prints the status instantly, then waits with a blinking cursor", () => {
+  expect(introFrame(499).text).toBe("");
+  expect(introFrame(500).text).toBe("elfudo online.\n");
+  expect(introFrame(500).cursor).toBe(true);
+  expect(introFrame(1100).cursor).toBe(false);
+  expect(introFrame(1800).text).toBe("elfudo online.\n");
+  expect(introFrame(2500).text).toMatch(/\nWel/);
+  expect(introFrame(5100).text).not.toContain("portfolio.");
+  expect(introFrame(5200).text).toBe(
+    "elfudo online.\nWelcome to my portfolio.",
   );
-  expect(introFrame(6700).text).toBe(introFrame(5900).text);
+  expect(introFrame(6800).text).toBe(introFrame(5200).text);
+});
+it("reveals the avatar only as the camera pulls back", () => {
+  expect(introFrame(0).zoom).toBe(1);
+  expect(introFrame(6800).face).toBe(0);
+  expect(introFrame(8200).face).toBeGreaterThan(0);
+  expect(introFrame(9600).face).toBe(1);
   expect(introFrame(6800).zoom).toBe(1);
   expect(introFrame(8200).zoom).toBeCloseTo(0.5);
   expect(introFrame(9600).zoom).toBe(0);

@@ -1,7 +1,7 @@
 export const PULLBACK_MS = 6800;
 export const INTRO_MS = PULLBACK_MS + 2800;
 export const TAPE_MS = 3800;
-// Each line has its own rhythm. Absolute times keep dropped frames in sync.
+// Absolute times keep the typed greeting in sync across dropped frames.
 function typeLine(text: string, start: number, end: number) {
   const rhythm = [115, 93, 72, 131, 81, 106, 92];
   let elapsed = 0;
@@ -14,8 +14,8 @@ function typeLine(text: string, start: number, end: number) {
     text.slice(0, times.filter((time) => time <= ms).length);
 }
 
-const statusLine = typeLine("elfudo online.", 1100, 2700);
-const welcome = typeLine("Welcome to my portfolio.", 3300, 5900);
+const powerOn = 500;
+const welcome = typeLine("Welcome to my portfolio.", 1800, 5200);
 const clamp = (t: number) => Math.max(0, Math.min(1, t));
 // Quintic easing starts and ends with zero velocity and acceleration.
 export function ramp(elapsed: number, start: number, duration: number) {
@@ -32,10 +32,10 @@ export function cameraFrame(
 }
 export function introFrame(ms: number) {
   return {
-    power: ramp(ms, 0, 500),
-    face: ramp(ms, 500, 600),
-    text: statusLine(ms) + (ms >= 3300 ? "\n\n" + welcome(ms) : ""),
-    cursor: ms >= 1100 && (ms - 1100) % 920 < 540,
+    power: ramp(ms, 0, powerOn),
+    face: ramp(ms, PULLBACK_MS, 1300),
+    text: ms < powerOn ? "" : "elfudo online.\n" + welcome(ms),
+    cursor: ms >= powerOn && (ms - powerOn) % 920 < 540,
     zoom: 1 - ramp(ms, PULLBACK_MS, INTRO_MS - PULLBACK_MS),
   };
 }

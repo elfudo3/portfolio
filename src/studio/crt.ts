@@ -42,23 +42,25 @@ export async function computer(
     c.shadowColor = "#48e7b5";
     c.shadowBlur = 10;
     if (opening) {
-      c.globalAlpha = opening.face;
-      avatar.draw(c, 348, 8, 328);
-      c.globalAlpha = 1;
+      c.globalAlpha = Math.max(0, 1 - 2 * opening.face);
       c.font = "bold 54px monospace";
       c.textAlign = "left";
       const lines = opening.text.split("\n");
       lines.forEach((line, i) => {
-        const y = 425 + 66 * i;
+        const y = 393 + 78 * i;
         c.fillText(line, 112, y);
         if (i === lines.length - 1 && opening.cursor)
           c.fillRect(115 + c.measureText(line).width, y - 42, 28, 48);
       });
+      c.globalAlpha = 1;
       c.fillStyle = "rgba(0,0,0," + (1 - opening.power) + ")";
       c.fillRect(0, 0, 1024, 848);
-    } else if (studio.classList.contains("zoom")) {
+    }
+    if (!opening && studio.classList.contains("zoom")) {
       avatar.draw(c, 372, 5, 280);
-    } else {
+    } else if (!opening || opening.face > 0.5) {
+      c.textAlign = "center";
+      c.globalAlpha = opening ? 2 * opening.face - 1 : 1;
       avatar.draw(c, 236, 16, 552);
       c.font = "bold 76px monospace";
       c.fillText(studio.dataset.project || "Hi, I’m Jakub.", 512, 545, 910);
@@ -70,6 +72,7 @@ export async function computer(
         716,
       );
     }
+    c.globalAlpha = 1;
     c.shadowBlur = 0;
     c.fillStyle = "#00141832";
     for (let y = 0; y < 848; y += 6) c.fillRect(0, y, 1024, 2);
