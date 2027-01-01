@@ -42,6 +42,7 @@ export async function computer(
     c.shadowColor = "#48e7b5";
     c.shadowBlur = 10;
     if (opening) {
+      c.save();
       c.globalAlpha = Math.max(0, 1 - 2 * opening.face);
       c.font = "bold 54px monospace";
       c.textAlign = "left";
@@ -55,11 +56,11 @@ export async function computer(
       c.globalAlpha = 1;
       c.fillStyle = "rgba(0,0,0," + (1 - opening.power) + ")";
       c.fillRect(0, 0, 1024, 848);
+      c.restore();
     }
     if (!opening && studio.classList.contains("zoom")) {
       avatar.draw(c, 372, 5, 280);
     } else if (!opening || opening.face > 0.5) {
-      c.textAlign = "center";
       c.globalAlpha = opening ? 2 * opening.face - 1 : 1;
       avatar.draw(c, 236, 16, 552);
       c.font = "bold 76px monospace";

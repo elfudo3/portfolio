@@ -1,6 +1,29 @@
 import { test, expect } from "@playwright/test";
 import { disciplines } from "../src/disciplines";
 
+test("the desk instructions are readable during the final pullback", async ({
+  page,
+}) => {
+  test.skip(
+    process.platform !== "darwin",
+    "Baselines recorded on macOS Chromium",
+  );
+  await page.setViewportSize({ width: 980, height: 675 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install({ time: new Date("2027-01-01T10:00:00Z") });
+  await page.clock.pauseAt(new Date("2027-01-01T10:00:03Z"));
+  await page.goto("/");
+  await page
+    .locator('#studio[data-sequence="intro"]')
+    .waitFor({ state: "attached" });
+  // Render the last part of the camera move before the intro switches to idle.
+  await page.clock.fastForward(9100);
+  await page.clock.fastForward(32);
+  await expect(page).toHaveScreenshot("pullback-instructions.png", {
+    clip: { x: 405, y: 277, width: 165, height: 52 },
+  });
+});
+
 test("a lifted tape shows its face above the open player", async ({ page }) => {
   test.skip(
     process.platform !== "darwin",
