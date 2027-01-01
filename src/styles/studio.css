@@ -6,7 +6,7 @@
 .studio-bar > div,
 .studio-bar h1,
 .studio-foot,
-.console label,
+.console .prompt,
 .targets,
 .matches {
   display: flex;
@@ -59,7 +59,7 @@
   margin: auto;
   position: relative;
 }
-.console label,
+.console .prompt,
 #feedback {
   background: #121c1d;
   color: white;
@@ -67,10 +67,10 @@
   padding: 8px 14px;
   border-radius: 9px;
 }
-.console label:focus-within {
+.console .prompt:focus-within {
   border-color: var(--mint);
 }
-.console label span {
+.console .prompt span {
   color: var(--mint);
 }
 .console input {
@@ -174,7 +174,7 @@
     font-size: 12px;
     gap: 14px;
   }
-  .console label {
+  .console .prompt {
     gap: 7px;
   }
   .studio-foot {
@@ -273,7 +273,7 @@
 #studio .studio-foot a:hover {
   color: var(--mint);
 }
-#studio .console label {
+#studio .console .prompt {
   background: #0b1616ed;
   box-shadow: 0 9px 22px #0005;
 }
@@ -335,9 +335,9 @@
     min-height: 320px;
   }
   #studio .studio-bar {
-    gap: 4px;
+    gap: 4px 18px;
   }
-  #studio .console label {
+  #studio .console .prompt {
     padding: 6px;
   }
   #studio .console input {
@@ -484,7 +484,7 @@
   #studio .studio-foot {
     font-size: 10px;
   }
-  #studio .console label {
+  #studio .console .prompt {
     padding-block: 4px;
   }
 }
@@ -499,4 +499,65 @@
     height: 56%;
     top: 12%;
   }
+}
+
+#unzoom {
+  display: none;
+}
+#studio.zoom #unzoom {
+  display: block;
+  position: fixed;
+  left: 4%;
+  top: 12%;
+  color: #0e1817;
+  background: var(--mint);
+  padding: 10px 14px;
+  border-radius: 4px;
+  font: 14px var(--mono);
+}
+#studio[data-fallback] canvas {
+  display: none;
+}
+#studio[data-fallback] .targets {
+  max-width: 620px;
+}
+#studio[data-fallback] .targets > * {
+  border: 1px solid #fff4;
+}
+#studio[data-ready]:not(.compact) .targets > [data-object]:focus-visible {
+  color: white;
+  background: #0d1712dc;
+  border: 1px solid #fff;
+}
+@media (min-width: 760px) and (max-height: 790px) {
+  #studio {
+    padding-block: 12px;
+    gap: 6px;
+  }
+  #studio .console .prompt {
+    padding-block: 5px;
+  }
+}
+
+#studio .console .prompt {
+  display: flex;
+  align-items: center;
+}
+#studio .matches a:focus-visible {
+  outline-offset: 0;
+}
+#studio[data-ready]:not(.compact) .targets > [data-object]:focus-visible {
+  white-space: nowrap;
+}
+#studio[data-ready]:not(.compact) .targets > a:focus-visible {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#studio .studio-bar button:focus-visible {
+  outline-offset: 1px;
+}
+#studio[data-fallback] .targets {
+  position: relative;
 }

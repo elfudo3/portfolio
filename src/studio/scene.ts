@@ -14,7 +14,8 @@ export async function mount(
   const renderer = new T.WebGLRenderer({
     canvas,
     antialias: true,
-    alpha: true,
+    // Keep the room between video frames. Only the curved display changes at idle.
+    preserveDrawingBuffer: true,
   });
   renderer.setPixelRatio(Math.min(1.65, devicePixelRatio));
   renderer.shadowMap.enabled = true;
@@ -23,17 +24,18 @@ export async function mount(
   renderer.shadowMap.needsUpdate = true;
   const scene = new T.Scene(),
     camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 12);
+  T.MathUtils.seededRandom(17);
   const wood = paint(1024, 512, (c) => {
     c.fillStyle = "#935435";
     c.fillRect(0, 0, 1024, 512);
     for (let i = 0; i < 3500; i++) {
-      const y = Math.random() * 512;
+      const y = T.MathUtils.seededRandom() * 512;
       c.fillStyle = i % 2 ? "#2214141a" : "#ffcb8212";
       c.fillRect(
-        Math.random() * 1250 - 450,
+        T.MathUtils.seededRandom() * 1250 - 450,
         y,
-        Math.random() * 700,
-        Math.random() * 1.7,
+        T.MathUtils.seededRandom() * 700,
+        T.MathUtils.seededRandom() * 1.7,
       );
     }
   });
@@ -85,6 +87,7 @@ export async function mount(
     anim = undefined;
     deck.update();
     renderer.shadowMap.needsUpdate = true;
+    roomDirty = true;
   }
   for (const button of studio.querySelectorAll<HTMLElement>("[data-object]")) {
     button.onpointerenter = () => {
@@ -97,21 +100,24 @@ export async function mount(
     };
   }
   canvas.parentElement!.onpointermove = (e) => {
+    if (!motion() || studio.classList.contains("compact")) return;
     const rect = canvas.getBoundingClientRect();
     offset = ((e.clientX - rect.left) / rect.width - 0.5) * 0.084;
     request();
   };
-  let frame = 0,
+  let roomDirty = true,
+    frame = 0,
     zoom = false,
     lit = true,
     dirty = true;
-  function request() {
+  function request(full = true) {
+    roomDirty ||= full;
     if (!frame && !document.hidden && !studio.hidden)
       frame = requestAnimationFrame(render);
   }
   function invalidate() {
     dirty = true;
-    request();
+    request(false);
   }
   const crt = await computer(
     scene,
@@ -123,6 +129,16 @@ export async function mount(
   function render() {
     frame = 0;
     if (studio.hidden || document.hidden) return;
+    if (!roomDirty && dirty && !anim) {
+      crt.draw();
+      dirty = false;
+      renderer.autoClear = false;
+      renderer.clearDepth();
+      renderer.render(crt.screen, camera);
+      renderer.autoClear = true;
+      return;
+    }
+    roomDirty = false;
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
@@ -163,6 +179,7 @@ export async function mount(
   }
   function resize() {
     if (studio.hidden) return;
+    roomDirty = true;
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
     invalidate();
   }
@@ -170,9 +187,12 @@ export async function mount(
   document.addEventListener("visibilitychange", invalidate);
   document.addEventListener("motionchange", () => {
     if (!motion()) cancel();
+    roomDirty = true;
     invalidate();
   });
   canvas.addEventListener("webglcontextlost", () => {
+    cancel();
+    studio.classList.remove("zoom");
     delete studio.dataset.ready;
     studio.dataset.fallback = "true";
   });
@@ -203,6 +223,7 @@ export async function mount(
       request();
     },
     focus(value) {
+      if (studio.dataset.fallback) return;
       if (!value) cancel();
       zoom = value;
       studio.classList.toggle("zoom", value);
@@ -212,7 +233,12 @@ export async function mount(
       cancel();
       zoom = false;
       studio.classList.remove("zoom");
-      if (!motion() || studio.classList.contains("compact")) return;
+      if (
+        studio.dataset.fallback ||
+        !motion() ||
+        studio.classList.contains("compact")
+      )
+        return;
       return new Promise<void>((done) => {
         anim = { start: performance.now(), index, done };
         request();

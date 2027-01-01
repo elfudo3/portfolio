@@ -31,13 +31,7 @@ export async function computer(
   const glass = c.createRadialGradient(512, 424, 50, 512, 424, 630);
   glass.addColorStop(0, "#133535");
   glass.addColorStop(1, "#041213");
-  const glow = add(
-    scene,
-    new T.PointLight(0x54fcd2, 0.016, 0.43),
-    0,
-    0.38,
-    0.23,
-  );
+  add(scene, new T.PointLight(0x54fcd2, 0.016, 0.43), 0, 0.38, 0.23);
   function draw() {
     c.fillStyle = glass;
     c.fillRect(0, 0, 1024, 848);
@@ -68,7 +62,7 @@ export async function computer(
       const rows = [
         message,
         ...Array.from(
-          status.nextElementSibling!.children,
+          input.value ? [] : status.nextElementSibling!.children,
           (a) => "· " + a.textContent,
         ),
       ];
@@ -91,5 +85,5 @@ export async function computer(
     for (let y = 0; y < 848; y += 6) c.fillRect(0, y, 1024, 2);
     map.needsUpdate = true;
   }
-  return { avatar, draw, glow };
+  return { avatar, draw, screen };
 }

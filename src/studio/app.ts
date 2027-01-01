@@ -67,6 +67,8 @@ export function boot() {
         : target;
     requestAnimationFrame(() => {
       if (archive.hidden) return;
+      if (focus && !focus.hasAttribute("tabindex") && !focus.matches("summary"))
+        focus.tabIndex = -1;
       focus?.focus({ preventScroll: true });
       if (
         id.startsWith("project-") ||
@@ -167,7 +169,10 @@ export function boot() {
     )
       term.input.focus();
   });
-  term.input.addEventListener("blur", () => scene?.focus(false));
+  term.input.addEventListener("blur", (e) => {
+    if (e.relatedTarget !== studio.querySelector("#unzoom"))
+      scene?.focus(false);
+  });
   let loading = false;
   function loadScene() {
     if (loading || studio.hidden) return;
@@ -183,5 +188,9 @@ export function boot() {
       });
   }
   document.addEventListener("viewchange", loadScene);
+  studio.querySelector<HTMLButtonElement>("#unzoom")!.onclick = () => {
+    scene?.focus(false);
+    term.input.focus();
+  };
   route();
 }

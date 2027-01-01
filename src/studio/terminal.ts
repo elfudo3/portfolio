@@ -65,6 +65,15 @@ export function terminal(
       e.preventDefault();
       run();
     }
+    if (
+      e.key === "ArrowDown" &&
+      !feedback.hidden &&
+      results.firstElementChild
+    ) {
+      e.preventDefault();
+      results.querySelector("a")!.focus();
+      return;
+    }
     if (e.key === "Tab" && !e.shiftKey) {
       const next = complete(input.value, work);
       if (next !== input.value) {
@@ -79,6 +88,7 @@ export function terminal(
         history.length,
         Math.max(0, pos + (e.key === "ArrowUp" ? -1 : 1)),
       );
+      feedback.hidden = true;
       input.value = history[pos] ?? "";
       changed("typing");
     }

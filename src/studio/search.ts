@@ -43,6 +43,13 @@ export function complete(value: string, work: Entry[]) {
   ].filter((v) => normal(v).startsWith(word));
   return matches.length === 1 ? matches[0] : value;
 }
+function oneEdit(a: string, b: string): boolean {
+  if (a.length > b.length) return oneEdit(b, a);
+  if (b.length - a.length > 1) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + Number(a.length === b.length)) === b.slice(i + 1);
+}
 export function query(
   value: string,
   work: Entry[],
@@ -101,6 +108,15 @@ export function query(
       q === "projects" ||
       normal([p.id, p.title, ...p.tags, aliases[p.id]].join(" ")).includes(q),
   );
+  if (!matches.length && q.length >= 3) {
+    const suggestion = work.find(
+      (p) => oneEdit(q, normal(p.title)) || oneEdit(q, p.id),
+    );
+    if (suggestion)
+      return reply("Did you mean this project?", [
+        { id: "project-" + suggestion.id, title: suggestion.title },
+      ]);
+  }
   const links = matches.map((p) => ({ id: "project-" + p.id, title: p.title }));
   const exact = matches.find((p) => p.id === q || normal(p.title) === q);
   return links.length

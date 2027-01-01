@@ -32,3 +32,8 @@ it("searches projects across tapes and resolves accented names", () => {
   expect(query("<script>", work).links).toEqual([]);
   expect(complete("wh", work)).toBe("whoami");
 });
+it("suggests the right project after one typo", () => {
+  expect(query("termnal trainer", work).links).toEqual([
+    { id: "project-terminal-trainer", title: "Terminal Trainer" },
+  ]);
+});

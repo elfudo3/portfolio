@@ -42,11 +42,10 @@ import "../styles/studio.css";
     </div>
   </div>
   <div class="console">
-    <div id="feedback" hidden>
-      <div role="status"></div>
-      <div class="matches"></div>
-    </div>
-    <label>
+    <button type="button" id="unzoom">
+      Return to desk
+    </button>
+    <div class="prompt">
       <span aria-hidden="true">❯</span>
       <input
         aria-label="Search projects or enter a command"
@@ -54,7 +53,7 @@ import "../styles/studio.css";
         maxlength="96"
         spellcheck="false"
         autocomplete="off"
-        placeholder="Search projects or type help"
+        placeholder="Search or type help"
       />
       <button id="send" aria-label="Run command">
         <svg
@@ -68,7 +67,11 @@ import "../styles/studio.css";
           <path d="M20 5v10H4m6-6-6 6 6 6" />
         </svg>
       </button>
-    </label>
+    </div>
+    <div id="feedback" hidden>
+      <div role="status"></div>
+      <div class="matches"></div>
+    </div>
   </div>
   <div class="studio-foot">
     <span>Galway, Ireland</span>

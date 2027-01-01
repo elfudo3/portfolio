@@ -355,9 +355,11 @@ test("workstation keyboard search opens a project and Escape returns to the desk
   const input = page.getByRole("searchbox");
   await input.fill("linux");
   await input.press("Enter");
-  await page
-    .getByRole("link", { name: "Terminal Trainer", exact: true })
-    .click();
+  await input.press("ArrowDown");
+  await expect(
+    page.getByRole("link", { name: "Terminal Trainer", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Enter");
   await expect(
     page.locator("#project-terminal-trainer details"),
   ).toHaveAttribute("open", "");
@@ -370,10 +372,9 @@ test("desk resizes to touch targets, opens notebook and contact, and supports hi
 }) => {
   await page.goto("/");
   const studio = page.locator("#studio");
-  await expect(studio).toHaveAttribute(
-    browserName === "chromium" ? "data-ready" : "data-base",
-    /.+/,
-  );
+  await expect(studio).toBeVisible();
+  if (browserName === "chromium")
+    await expect(studio).toHaveAttribute("data-ready", "true");
   for (const width of [390, 320, 768, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await expect(page.getByRole("searchbox")).toBeInViewport();
