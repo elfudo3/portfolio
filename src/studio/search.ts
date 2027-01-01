@@ -23,7 +23,7 @@ const commands = [
 ];
 const collection = disciplines.map((id) => ({ id, title: tapes[id].label }));
 const aliases: Record<string, string> = {
-  home: "linux network dns routeros caddy",
+  home: "linux network dns routeros caddy cloudflare tunnel jellyfin homepage qbittorrent self hosting selfhosting home lab homelab",
   wabbit: "matching team",
   haemofood: "research iron",
   forensics: "ctf cybersecurity",

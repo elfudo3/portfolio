@@ -422,6 +422,35 @@ test("desk resizes to touch targets, opens notebook and contact, and supports hi
   await page.goBack();
   await expect(studio).toBeVisible();
 });
+test("self-hosting searches lead to the live home server and its planned deployment", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const search = page.getByRole("searchbox");
+  for (const term of [
+    "self-hosting",
+    "Ubuntu",
+    "Docker Compose",
+    "Jellyfin",
+    "Homepage",
+    "SSH",
+    "Tailscale",
+  ]) {
+    await search.fill(term);
+    await search.press("Enter");
+    await expect(
+      page.getByRole("button", { name: "Home Server & Self-Hosting" }),
+    ).toBeVisible();
+  }
+  await page
+    .getByRole("button", { name: "Home Server & Self-Hosting" })
+    .click();
+  await page.getByRole("link", { name: /Networks/ }).click();
+  await expect(page).toHaveURL(/#project-home$/);
+  const project = page.locator("#project-home details[open]");
+  await expect(project).toContainText("ThinkPad");
+  await expect(project).toContainText("Planned deployment");
+});
 test("terminal autocompletes, recalls history and treats markup as text", async ({
   page,
 }) => {

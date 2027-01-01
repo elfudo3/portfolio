@@ -35,7 +35,7 @@ export const tapes = {
     serial: "NET-02",
     role: "Network Engineer",
     intro:
-      "I work with Linux, containers and the network paths that connect a home server to the public web.",
+      "I build and manage my own home server, self-host applications and configure secure remote access across my devices.",
     skills: [
       "Linux",
       "RouterOS",

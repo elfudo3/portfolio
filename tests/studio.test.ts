@@ -11,7 +11,7 @@ const work = [
   { id: "poca", title: "Póca", discipline: "software", tags: ["Java"] },
   {
     id: "home",
-    title: "Home server architecture",
+    title: "Home Server & Self-Hosting",
     discipline: "network",
     tags: ["Docker"],
   },
