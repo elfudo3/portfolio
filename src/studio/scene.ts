@@ -1,3 +1,4 @@
+import { room } from "./room";
 import * as T from "three";
 import type { Stage } from "./app";
 import { computer } from "./crt";
@@ -54,7 +55,7 @@ export async function mount(
     1,
     0,
   );
-  const key = add(scene, new T.DirectionalLight(0xffe6c1, 2.1), 1.2, 1.6, 0.6);
+  const key = add(scene, new T.DirectionalLight(0xffe6c1, 1.65), 1.2, 1.6, 0.6);
   key.castShadow = true;
   Object.assign(key.shadow.camera, {
     top: 1,
@@ -69,6 +70,7 @@ export async function mount(
   key.shadow.bias = -0.00015;
   key.shadow.radius = 4;
   add(scene, new T.DirectionalLight(0x88e8ff, 1.1), -1, 1, -1);
+  const switchLamp = room(scene);
   let frame = 0,
     zoom = false,
     lit = true,
@@ -136,8 +138,9 @@ export async function mount(
     },
     lamp() {
       lit = !lit;
+      switchLamp(lit);
       sky.intensity = lit ? 1.5 : 0.7;
-      key.intensity = lit ? 2.1 : 0.35;
+      key.intensity = lit ? 1.65 : 0.35;
       request();
     },
     focus(value) {
