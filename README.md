@@ -1,10 +1,25 @@
-# elfudo
+# elfudo · Interactive workstation
 
-Jakub Zeman’s single-page portfolio opens on his profile. Scroll to the tapes, drag anywhere in the tape introduction horizontally or use the arrow keys on a tape link. The four editions have shareable links at `/#software`, `/#network`, `/#data` and `/#security`. The Motion control remembers the visitor’s preference. System reduced motion takes precedence.
+Pick a labelled cassette or search from the CRT. Click the monitor for a close-up. The notebook holds experience and education, the card opens contact links and the lamp switches the lighting. Sound starts off. Press Escape to cancel or return to the desk.
+
+Try `linux`, `poca`, `ctf`, `whoami`, `help`, `ls`, `projects`, `neofetch` or `clear`. Up recalls commands, Down enters results and Tab completes a unique name. Search stays in this tab and never invokes a shell.
+
+- Open `?view=text` for the lightweight, scrollable version. Without JavaScript, the static portfolio remains accessible.
+- Share a tape with `#software`, `#network`, `#data` or `#security`. Use `#project-terminal-trainer` for a project.
+- [Workstation model credit](public/studio/credits.md). Only the compressed, silent Memoji clips and poster belong in the site.
+
+## Compare both versions locally
+
+Use separate terminals for the two worktrees. Run the first-time setup below in each new checkout. Preview processes bind to your computer only.
+
+| Checkout                                            | Command                                                   | Address                               |
+| --------------------------------------------------- | --------------------------------------------------------- | ------------------------------------- |
+| `portfolio` on `main`                               | `pnpm dev --port 4321`                                    | [Current](http://localhost:4321/)     |
+| `portfolio-v2` on `feature/interactive-workstation` | `pnpm build && pnpm preview --host 127.0.0.1 --port 4322` | [Workstation](http://127.0.0.1:4322/) |
+
+In V2, stop the preview with `pnpm exec astro preview stop` before using `pnpm dev --host 127.0.0.1 --port 4322` for live edits. Run `pnpm exec astro dev stop` to stop that development server. Each command runs in its own worktree.
 
 ## Run locally
-
-Run all commands from the repository root. Start one server at a time and press `Ctrl+C` in its terminal to stop it.
 
 ### First-time setup
 
