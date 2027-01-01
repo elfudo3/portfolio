@@ -1,0 +1,1 @@
+var e=document.querySelector(`.portrait`),t=e.querySelector(`.beam`);e.addEventListener(`pointermove`,n=>{if(n.pointerType!==`mouse`||document.body.dataset.motion===`off`)return;let r=e.getBoundingClientRect();t.style.top=n.clientY-r.top+`px`,e.style.backgroundPositionX=((n.clientX-r.left)/r.width-.5)*36+`px`});
