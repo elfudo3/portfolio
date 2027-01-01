@@ -442,3 +442,50 @@ test("workstation has accessible controls", async ({ page, browserName }) => {
     result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)]),
   ).toEqual([]);
 });
+test("loading a cassette can be cancelled and the next tape wins", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator("#studio")).toHaveAttribute("data-ready", "true");
+  await page.locator('[data-object="software"]').click();
+  await page.keyboard.press("Escape");
+  await page.locator('[data-object="security"]').click();
+  await expect(page.locator("#security")).toBeVisible();
+  await expect(page).toHaveURL(/#security$/);
+  await page.locator("#eject").click();
+  await expect(page.locator('[data-object="security"]')).toBeFocused();
+});
+test("the server policy permits model textures and Memoji playback", async ({
+  page,
+  browserName,
+}) => {
+  test.skip(browserName !== "chromium");
+  const { readFileSync } = await import("node:fs");
+  const policy = readFileSync("infra/Caddyfile", "utf8").match(
+    /Content-Security-Policy "([^"]+)"/,
+  )![1];
+  const violations: string[] = [];
+  page.on("console", (m) => {
+    if (/Content Security Policy|Couldn't load texture/.test(m.text()))
+      violations.push(m.text());
+  });
+  await page.route("/", async (r) => {
+    const response = await r.fetch();
+    await r.fulfill({
+      response,
+      headers: { ...response.headers(), "content-security-policy": policy },
+    });
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const clip = page.waitForResponse(
+    (r) => r.url().endsWith("idle.mp4") && r.ok(),
+    { timeout: 10000 },
+  );
+  await page.goto("/");
+  await expect(page.locator("#studio")).toHaveAttribute("data-ready", "true");
+  await clip;
+  expect(violations).toEqual([]);
+});
