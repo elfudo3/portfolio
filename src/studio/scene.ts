@@ -1,3 +1,4 @@
+import { cameraFrame, INTRO_MS, TAPE_MS, playback, ramp } from "./timing";
 import { cassettes } from "./cassettes";
 import { controls } from "./targets";
 import { room } from "./room";
@@ -5,11 +6,7 @@ import * as T from "three";
 import type { Stage } from "./app";
 import { computer } from "./crt";
 import { add, box, paint } from "./geometry";
-export async function mount(
-  studio: HTMLElement,
-  input: HTMLInputElement,
-  status: HTMLElement,
-): Promise<Stage> {
+export async function mount(studio: HTMLElement): Promise<Stage> {
   const canvas = studio.querySelector("canvas")!;
   const renderer = new T.WebGLRenderer({
     canvas,
@@ -78,16 +75,63 @@ export async function mount(
   const deck = cassettes(scene);
   const align = controls(studio);
   const motion = () => document.body.dataset.motion === "on";
-  let anim: { start: number; index: number; done: () => void } | undefined;
+  let transition:
+    | {
+        start: number;
+        duration: number;
+        step: (ms: number) => void;
+        finish: () => void;
+      }
+    | undefined;
   let hover = "",
     progress = 0,
-    offset = 0;
-  function cancel() {
-    anim?.done();
-    anim = undefined;
-    deck.update();
-    renderer.shadowMap.needsUpdate = true;
+    offset = 0,
+    tape = -1,
+    tapeTime = 0;
+  let intro: number | undefined;
+  const overlay = studio.querySelector<HTMLElement>(".console")!;
+  function stop() {
+    const old = transition;
+    transition = undefined;
+    old?.finish();
+    delete studio.dataset.sequence;
+    intro = undefined;
+    tape = -1;
+    tapeTime = 0;
+    dirty = true;
     roomDirty = true;
+  }
+  function animate(name: string, duration: number, step: (ms: number) => void) {
+    stop();
+    if (!motion() || studio.dataset.fallback) {
+      step(duration);
+      request();
+      return Promise.resolve();
+    }
+    studio.dataset.sequence = name;
+    return new Promise<void>((finish) => {
+      transition = { start: performance.now(), duration, step, finish };
+      step(0);
+      request();
+    });
+  }
+  function focus(value: boolean, duration = value ? 1800 : 1600) {
+    if (studio.dataset.fallback) return;
+    if (value && studio.classList.contains("zoom")) return;
+    studio.classList.toggle("zoom", value);
+    const start = progress;
+    void animate(
+      "camera",
+      Math.max(1, duration * Math.abs(Number(value) - start)),
+      (ms) => {
+        progress = cameraFrame(
+          start,
+          Number(value),
+          ms,
+          Math.max(1, duration * Math.abs(Number(value) - start)),
+        );
+      },
+    );
   }
   for (const button of studio.querySelectorAll<HTMLElement>("[data-object]")) {
     button.onpointerenter = () => {
@@ -107,7 +151,6 @@ export async function mount(
   };
   let roomDirty = true,
     frame = 0,
-    zoom = false,
     lit = true,
     dirty = true;
   function request(full = true) {
@@ -119,18 +162,25 @@ export async function mount(
     dirty = true;
     request(false);
   }
-  const crt = await computer(
-    scene,
-    studio.dataset.base!,
-    input,
-    status,
-    invalidate,
-  );
+  const crt = await computer(scene, studio, invalidate);
   function render() {
     frame = 0;
     if (studio.hidden || document.hidden) return;
-    if (!roomDirty && dirty && !anim) {
-      crt.draw();
+    if (transition) {
+      const ms = Math.min(
+        transition.duration,
+        performance.now() - transition.start,
+      );
+      transition.step(ms);
+      if (ms === transition.duration) {
+        const ended = transition;
+        transition = undefined;
+        delete studio.dataset.sequence;
+        ended.finish();
+      } else request();
+    }
+    if (!roomDirty && dirty) {
+      crt.draw(intro);
       dirty = false;
       renderer.autoClear = false;
       renderer.clearDepth();
@@ -144,19 +194,17 @@ export async function mount(
     if (!w || !h) return;
     const mobile = w < 760 || w / studio.clientHeight < 1.16;
     studio.classList.toggle("compact", mobile);
-    const t = anim ? Math.min(1, (performance.now() - anim.start) / 1200) : 0;
-    deck.update(anim?.index, t, motion() ? hover : "");
-    const target = anim ? T.MathUtils.smoothstep(t, 0.68, 1) : Number(zoom);
-    progress =
-      motion() && !anim ? T.MathUtils.lerp(progress, target, 0.22) : target;
-    if (Math.abs(progress - target) > 0.002 || anim) request();
-    if (anim && t === 1) {
-      anim.done();
-      anim = undefined;
-    }
+    deck.update(tape, tapeTime, motion() ? hover : "", studio.dataset.tape);
+    const pan =
+      mobile && tape >= 0
+        ? ramp(tapeTime, 0, 500) * (1 - ramp(tapeTime, 1800, 800))
+        : 0;
+    const deskSpan = mobile
+      ? Math.max(0.79, (0.61 * h) / w)
+      : Math.max(0.86, (1.58 * h) / w);
     const span = T.MathUtils.lerp(
-      mobile ? Math.max(0.79, (0.61 * h) / w) : Math.max(0.86, (1.58 * h) / w),
-      Math.max(0.41, (0.5 * h) / w),
+      deskSpan,
+      Math.max(0.39, ((mobile ? 0.34 : 0.49) * h) / w),
       progress,
     );
     camera.top = span / 2;
@@ -164,18 +212,30 @@ export async function mount(
     camera.right = (span * w) / h / 2;
     camera.left = -camera.right;
     camera.position.set(
-      (0.16 + (motion() ? offset : 0)) * (1 - progress),
+      (0.16 + (motion() ? offset : 0)) * (1 - progress) - 0.44 * pan,
       1.04 - 0.62 * progress,
       2.6,
     );
-    camera.lookAt(0, 0.255 + progress * 0.125, 0.04);
+    camera.lookAt(-0.44 * pan, 0.255 + progress * 0.14, 0.04);
     camera.updateProjectionMatrix();
     if (dirty) {
-      crt.draw();
+      crt.draw(intro);
       dirty = false;
     }
     renderer.render(scene, camera);
     if (!mobile) align(camera, w, h);
+    // Keep the native caret, selection, links and touch input inside the glass.
+    const center = new T.Vector3(0, 0.396, 0.13).project(camera);
+    const scale = h / span;
+    overlay.style.width = 0.269 * scale + "px";
+    overlay.style.height = 0.222 * scale + "px";
+    overlay.style.left = ((1 + center.x) * w) / 2 + "px";
+    overlay.style.top = canvas.offsetTop + ((1 - center.y) * h) / 2 + "px";
+    overlay.style.opacity = String(ramp(progress, 0.38, 0.55));
+    studio.style.setProperty(
+      "--fade",
+      String(tape >= 0 ? ramp(tapeTime, 3420, 380) : 0),
+    );
   }
   function resize() {
     if (studio.hidden) return;
@@ -186,12 +246,14 @@ export async function mount(
   new ResizeObserver(resize).observe(canvas);
   document.addEventListener("visibilitychange", invalidate);
   document.addEventListener("motionchange", () => {
-    if (!motion()) cancel();
-    roomDirty = true;
-    invalidate();
+    if (!motion() && transition) {
+      transition.step(transition.duration);
+      stop();
+    }
+    request();
   });
   canvas.addEventListener("webglcontextlost", () => {
-    cancel();
+    stop();
     studio.classList.remove("zoom");
     delete studio.dataset.ready;
     studio.dataset.fallback = "true";
@@ -208,12 +270,19 @@ export async function mount(
       invalidate();
     },
     sync() {
-      cancel();
+      stop();
       progress = 0;
-      zoom = false;
+      hover = "";
       studio.classList.remove("zoom");
       crt.avatar.sync();
       resize();
+    },
+    intro() {
+      void animate("intro", INTRO_MS, (ms) => {
+        intro = ms < INTRO_MS ? ms : undefined;
+        progress = 1 - ramp(ms, 6800, 2800);
+        dirty = true;
+      });
     },
     lamp() {
       lit = !lit;
@@ -222,27 +291,20 @@ export async function mount(
       key.intensity = lit ? 1.65 : 0.35;
       request();
     },
-    focus(value) {
-      if (studio.dataset.fallback) return;
-      if (!value) cancel();
-      zoom = value;
-      studio.classList.toggle("zoom", value);
-      request();
-    },
-    async play(index) {
-      cancel();
-      zoom = false;
+    focus,
+    async play(index, reverse = false) {
       studio.classList.remove("zoom");
-      if (
-        studio.dataset.fallback ||
-        !motion() ||
-        studio.classList.contains("compact")
-      )
-        return;
-      return new Promise<void>((done) => {
-        anim = { start: performance.now(), index, done };
-        request();
+      if (!motion() || studio.dataset.fallback) return;
+      await animate(reverse ? "eject" : "insert", TAPE_MS, (elapsed) => {
+        const state = playback(elapsed, reverse);
+        tape = index;
+        tapeTime = state.ms;
+        progress = state.zoom;
       });
+      if (reverse && !transition) {
+        tape = -1;
+        request();
+      }
     },
   };
 }

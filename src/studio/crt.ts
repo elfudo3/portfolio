@@ -2,13 +2,14 @@ import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { createAvatar } from "./avatar";
 import { paint, add } from "./geometry";
+import { introFrame } from "./timing";
+
 export async function computer(
   scene: T.Scene,
-  base: string,
-  input: HTMLInputElement,
-  status: HTMLElement,
+  studio: HTMLElement,
   invalidate: () => void,
 ) {
+  const base = studio.dataset.base!;
   const { scene: model } = await new GLTFLoader().loadAsync(
     base + "workstation.glb",
   );
@@ -32,53 +33,43 @@ export async function computer(
   glass.addColorStop(0, "#133535");
   glass.addColorStop(1, "#041213");
   add(scene, new T.PointLight(0x54fcd2, 0.016, 0.43), 0, 0.38, 0.23);
-  function draw() {
+  function draw(intro?: number) {
+    const opening = intro === undefined ? null : introFrame(intro);
     c.fillStyle = glass;
     c.fillRect(0, 0, 1024, 848);
-    const message = status.parentElement!.hidden ? "" : status.textContent!;
-    const engaged = input.value || message;
-    avatar.draw(c, engaged ? 372 : 236, engaged ? 8 : 16, engaged ? 280 : 552);
     c.textAlign = "center";
     c.fillStyle = "#a5ffde";
     c.shadowColor = "#48e7b5";
-    c.shadowBlur = 14;
-    c.font = "bold 76px monospace";
-    if (!engaged) {
-      c.fillText("Hi, I’m Jakub.", 512, 545);
-      c.font = "48px monospace";
-      c.fillText("Pick a tape or type", 512, 648);
-      c.fillText("below to explore.", 512, 712);
-    } else {
-      c.font = "bold 54px monospace";
-      c.fillText(
-        "> " + (input.value.slice(-22) || "elfudo") + "_",
-        512,
-        335,
-        900,
-      );
-      c.font = "40px monospace";
-      let line = "",
-        y = 420;
-      const rows = [
-        message,
-        ...Array.from(
-          input.value ? [] : status.nextElementSibling!.children,
-          (a) => "· " + a.textContent,
+    c.shadowBlur = 10;
+    if (opening) {
+      c.globalAlpha = opening.face;
+      avatar.draw(c, 348, 8, 328);
+      c.globalAlpha = 1;
+      c.font = "bold 44px monospace";
+      const lines = opening.text.split("\n");
+      lines.forEach((line, i) =>
+        c.fillText(
+          line + (i === lines.length - 1 && opening.face === 1 ? "_" : ""),
+          512,
+          352 + 64 * i,
+          930,
         ),
-      ];
-      for (const row of rows) {
-        for (const word of row.split(" ")) {
-          if (c.measureText(line + word).width > 902) {
-            c.fillText(line, 512, y);
-            y += 52;
-            line = "";
-          }
-          line += word + " ";
-        }
-        if (y < 782) c.fillText(line, 512, y, 900);
-        line = "";
-        y += 52;
-      }
+      );
+      c.fillStyle = "rgba(0,0,0," + (1 - opening.power) + ")";
+      c.fillRect(0, 0, 1024, 848);
+    } else if (studio.classList.contains("zoom")) {
+      avatar.draw(c, 372, 5, 280);
+    } else {
+      avatar.draw(c, 236, 16, 552);
+      c.font = "bold 76px monospace";
+      c.fillText(studio.dataset.project || "Hi, I’m Jakub.", 512, 545, 910);
+      c.font = "bold 51px monospace";
+      c.fillText(studio.dataset.hint || "Pick a tape or type", 512, 648, 900);
+      c.fillText(
+        studio.dataset.hint ? "to continue." : "help to explore.",
+        512,
+        716,
+      );
     }
     c.shadowBlur = 0;
     c.fillStyle = "#00141832";

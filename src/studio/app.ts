@@ -2,10 +2,11 @@ import { disciplines } from "../disciplines";
 import { terminal } from "./terminal";
 export interface Stage {
   react: (action: "typing" | "enter" | "idle") => void;
-  play: (index: number) => Promise<void>;
+  intro: () => void;
+  play: (index: number, reverse?: boolean) => Promise<void>;
   sync: () => void;
   lamp: () => void;
-  focus: (zoom: boolean) => void;
+  focus: (zoom: boolean, duration?: number) => void;
 }
 export function boot() {
   const studio = document.getElementById("studio")!;
@@ -173,15 +174,31 @@ export function boot() {
     if (e.relatedTarget !== studio.querySelector("#unzoom"))
       scene?.focus(false);
   });
+  let interacted = !!location.hash;
+  function skip() {
+    interacted = true;
+    if (studio.dataset.sequence === "intro") scene?.sync();
+  }
+  window.addEventListener("pointerdown", skip, true);
+  window.addEventListener("keydown", skip, true);
   let loading = false;
   function loadScene() {
     if (loading || studio.hidden) return;
     loading = true;
     void import("./scene")
-      .then((m) => m.mount(studio, term.input, term.status))
+      .then((m) => m.mount(studio))
       .then((s) => {
         scene = s;
         s.sync();
+        if (!interacted && !studio.hidden && body.dataset.motion === "on") {
+          try {
+            if (sessionStorage.getItem("desk-intro")) return;
+            sessionStorage.setItem("desk-intro", "seen");
+          } catch {
+            /* The page still works in private browsing. */
+          }
+          s.intro();
+        }
       })
       .catch(() => {
         studio.dataset.fallback = "true";
